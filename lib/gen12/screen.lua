@@ -41,6 +41,8 @@ return function(mod, lib)
     local parts = {}
     for _, part in ipairs(loaded) do part(game, self, parts) end
 
+    -- in FULL SCREEN the cursor starts on the current box's panel
+    parts.focusBox(game.save.currentBox)
     parts.say(Strings("UP: BOX MENU"))
     return self
   end

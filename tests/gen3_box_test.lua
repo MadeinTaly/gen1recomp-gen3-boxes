@@ -4855,4 +4855,39 @@ do
   opts.fullscreen = hadFull
 end
 
+-- FULL SCREEN opens with the cursor in the current box, and a pinch that leaves
+-- room for fewer panels keeps it on one of them.
+do
+  local opts = run.loader.modOptions.gen3_box
+  local hadFull, hadGrid, hadTouch = opts.fullscreen, opts.grid, opts.touch
+  local realDim = love.graphics.getDimensions
+  love.graphics.getDimensions = function() return 405, 900 end
+  opts.fullscreen, opts.grid, opts.touch = true, "classic", true
+  local g = fakeGame({ mon("PIKACHU", 5) })
+  g.save.currentBox = 9
+  g.save.boxes[9][1] = mon("ABRA", 7)
+  local s = factory.new(g)
+  T.eq(s.panelBox(s.panel or 0), 9, "the cursor's panel shows the current box on opening")
+
+  s.focusBox(1)
+  local shown = s.layout().acrossN * s.layout().downN
+  s.focusBox(shown)
+  s.toUI = function(x, y) return x, y end
+  g.stack.top = function() return s end
+  local function finger(id, phase, x)
+    run.loader.hooks:call("input.pointer", function() return false end, g,
+      { id = id, phase = phase, gameX = x, gameY = 100, insideGame = true })
+  end
+  finger("a", "pressed", 100); finger("b", "pressed", 130)
+  finger("b", "moved", 230)
+  finger("a", "released", 100); finger("b", "released", 230)
+  local L = s.layout()
+  T.check(L.cell == 56 and L.acrossN * L.downN < shown, "the pinch leaves room for fewer panels")
+  T.check((s.panel or 0) < L.acrossN * L.downN, "the cursor is on a panel that is on screen")
+  T.eq(s.panelBox(s.panel or 0), shown, "and still in the box it was in")
+  run.loader.modSave.gen3_box.grid = nil
+  love.graphics.getDimensions = realDim
+  opts.fullscreen, opts.grid, opts.touch = hadFull, hadGrid, hadTouch
+end
+
 T.finish("gen3_box")

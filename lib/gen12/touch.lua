@@ -46,7 +46,10 @@ return function(mod, lib)
     local moved = gap - pinch.gap
     if math.abs(moved) < PINCH_STEP then return false end
     pinch.gap = gap
-    return settings.setGridChoice(moved > 0 and "big" or "classic")
+    if not settings.setGridChoice(moved > 0 and "big" or "classic") then return false end
+    -- fewer panels may fit now: keep the cursor on one that is on screen
+    live.focusBox(live.game.save.currentBox)
+    return true
   end
 
   -- True when the drag scrolled something. Both axes are offered; the screen
