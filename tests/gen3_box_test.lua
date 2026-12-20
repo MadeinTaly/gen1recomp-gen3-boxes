@@ -1185,6 +1185,24 @@ do
     T.eq(ids(game.save.boxes[1]), before, "UNDO restores the pre-sort order")
   end
 
+  -- MOVE MANY ticks follow their Pokemon through SORT and UNDO
+  do
+    local picked = mon("FIXMON_C", 5)
+    local game = fakeGame({ picked, mon("FIXMON_A", 5), mon("FIXMON_B", 5) })
+    local screen = factory.new(game)
+    screen.moveMany, screen.manyBox, screen.many = true, 1, { [1] = true }
+    local function onlyPickedIsTicked(slot, when)
+      T.check(game.save.boxes[1][slot] == picked, "the ticked Pokemon is in slot " .. slot .. " " .. when)
+      for i = 1, 3 do
+        T.eq(screen.many[i] or false, i == slot, "and slot " .. i .. " is ticked only if it holds it, " .. when)
+      end
+    end
+    choose(openSort(game, screen), game, "BY DEX")
+    onlyPickedIsTicked(3, "after SORT")
+    choose(openSort(game, screen), game, "UNDO")
+    onlyPickedIsTicked(1, "after UNDO")
+  end
+
   -- UNDO refuses once the box is no longer a permutation of the snapshot
   do
     local game = fakeGame({ mon("FIXMON_C", 5), mon("FIXMON_A", 5), mon("FIXMON_B", 5) })

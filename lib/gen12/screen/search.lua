@@ -29,6 +29,23 @@ return function(mod, lib)
       end
     end
 
+    -- Puts the current box in this order. MOVE MANY ticks are slot numbers, so
+    -- they have to follow their Pokemon or START would move the wrong ones.
+    local function reorder(set, mons)
+      local ours = self.manyBox == game.save.currentBox
+      local ticked = {}
+      if ours then
+        for i in pairs(self.many) do
+          if set[i] then ticked[set[i]] = true end
+        end
+        self.many = {}
+      end
+      for i, mon in ipairs(mons) do
+        set[i] = mon
+        if ticked[mon] then self.many[i] = true end
+      end
+    end
+
     -- A species with no definition sorts to the end. Ties keep their order.
     local function sortBox(key)
       local set = boxList(game)
@@ -58,7 +75,7 @@ return function(mod, lib)
       end)
       local sorted = {}
       for i, oldIndex in ipairs(order) do sorted[i] = set[oldIndex] end
-      for i = 1, n do set[i] = sorted[i] end
+      reorder(set, sorted)
     end
 
     -- By table identity, in any order, so UNDO can never resurrect a mon that
@@ -87,7 +104,7 @@ return function(mod, lib)
       if not snap or snap.boxNum ~= game.save.currentBox then return false end
       local set = boxList(game)
       if not samePokemon(snap.mons, set) then return false end
-      for i, mon in ipairs(snap.mons) do set[i] = mon end
+      reorder(set, snap.mons)
       return true
     end
 
