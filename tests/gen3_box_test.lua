@@ -4890,4 +4890,24 @@ do
   opts.fullscreen, opts.grid, opts.touch = hadFull, hadGrid, hadTouch
 end
 
+-- In FULL SCREEN one painted panel takes the whole surface out of the palette
+-- remap, so the pictures carry their own colours even from a PLAIN box.
+do
+  local opts, store = run.loader.modOptions.gen3_box, run.loader.modSave.gen3_box
+  local hadFull, hadGrid, hadPapers = opts.fullscreen, opts.grid, store.boxPapers
+  local realDim = love.graphics.getDimensions
+  love.graphics.getDimensions = function() return 405, 900 end
+  opts.fullscreen, opts.grid = true, "big"
+  store.boxPapers = { [2] = { id = "SEA", art = 1 } }
+  local g = fakeGame({ mon("PIKACHU", 5) })
+  local s = factory.new(g)
+  T.check(s.layout().acrossN * s.layout().downN > 1, "box 2 is on screen too")
+  local zones = s:sgbPalettes(g)
+  T.eq(zones[1].colors, false, "the surface opts out of the remap")
+  T.check(s.remapOff(), "so the Pokemon are drawn with their own colours")
+  store.boxPapers = hadPapers
+  opts.fullscreen, opts.grid = hadFull, hadGrid
+  love.graphics.getDimensions = realDim
+end
+
 T.finish("gen3_box")

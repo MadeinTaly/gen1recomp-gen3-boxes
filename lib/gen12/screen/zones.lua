@@ -27,15 +27,26 @@ return function(mod, lib)
       return nil
     end
 
+    -- A wallpaper is already coloured, and remapping it would flatten it onto
+    -- four tones, so a surface with painted art anywhere on it opts out. In full
+    -- screen that means any panel, not only the cursor's.
+    local function sceneOn(L)
+      local paper = currentPaper(L)
+      if paper and paper.palette then return true end
+      if not L.full or self.mode ~= "box" then return false end
+      for p = 0, panelsShown(L) - 1 do
+        if paperOf(panelBox(p)).palette then return true end
+      end
+      return false
+    end
+
     -- True when nothing will colour the cells by zone, so the picture has to
     -- carry its own colours: always on Gold, which has no palette pass, and on
     -- Gen 1 whenever sgbPalettes opts the surface out of the remap.
     local function remapOff()
       if isGen2(game) then return true end
       local L = layout(game)
-      if not onTiles(L) then return false end
-      local paper = currentPaper(L)
-      if not (paper and paper.palette) then return false end
+      if not onTiles(L) or not sceneOn(L) then return false end
       local okFX, FX = pcall(require, "src.render.PaletteFX")
       return okFX and type(FX.trueColorZone) == "function" or false
     end
@@ -56,17 +67,7 @@ return function(mod, lib)
       -- covers composites black. PaletteFX.whole() is fixed at 160x144.
       local paper = currentPaper(L)
 
-      -- A wallpaper is already coloured, and remapping it would flatten it onto
-      -- four tones, so a surface with painted art anywhere on it opts out. In full
-      -- screen that means any panel, not only the cursor's.
-      local painted = paper and paper.palette
-      if not painted and L.full and self.mode == "box" then
-        for p = 0, panelsShown(L) - 1 do
-          local pp = paperOf(panelBox(p))
-          if pp and pp.palette then painted = pp.palette; break end
-        end
-      end
-      local bare = painted
+      local bare = sceneOn(L)
         and type(PaletteFX.trueColorZone) == "function"
         and PaletteFX.trueColorZone(0, 0, L.w / 8 - 1, L.h / 8 - 1)
       local zones = {
