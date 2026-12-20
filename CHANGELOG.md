@@ -1,10 +1,6 @@
 # Changelog
 
-## 1.27.10-beta.1 -- nothing lost in hand
-
-A prerelease: the fixes below pass the suite but have not been played on every
-cart yet. The Update button does not offer it; install it from Launcher → MODS
-→ Gen 3 Box → Versions.
+## 1.27.10 -- nothing lost in hand
 
 - Gold: the last Pokemon that can still fight can no longer be put in a box
   beside an Egg or fainted Pokemon, as Gold's own PC refuses.
