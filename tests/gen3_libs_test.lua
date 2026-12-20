@@ -116,4 +116,17 @@ for _, case in ipairs({ { 1, "lib/gen12/scenes/sea.lua" }, { 3, "lib/gen3/touch.
   end
 end
 
+-- ------- the folder a mod sits in is not always its id
+--
+-- The loader goes by the manifest, so a checkout in mods/<anything> runs: the
+-- wallpapers have to be asked for where the mod is.
+do
+  local run = load(1, "my-box-checkout")
+  T.eq(run.mod.state, "loaded", "the mod loads from a folder with another name")
+  T.eq(run.loader.exports.gen3_box.wallpaperArt.SEA[2].layers[1].image,
+    "mods/my-box-checkout/assets/wallpapers/sea_scribe_near.png",
+    "and its wallpapers are read from that folder")
+  run.release()
+end
+
 T.finish("gen3_libs")

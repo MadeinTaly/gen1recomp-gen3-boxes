@@ -53,7 +53,7 @@ return function(mod, lib)
   -- Every scene starts with the one drawn in code and then lists the artists
   -- whose work ships with the mod. The name is the credit shown in the menu;
   -- licences are in THIRD_PARTY_NOTICES.md.
-  local ART = "mods/gen3_box/assets/wallpapers/"
+  local ART = mod.path .. "/assets/wallpapers/"
 
   -- A style is a list of layers, back to front: L(file, speed, still). Only a
   -- layer whose right edge continues into its left may have a speed;
