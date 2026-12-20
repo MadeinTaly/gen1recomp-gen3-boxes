@@ -41,8 +41,8 @@ return function(mod, lib)
     end
 
     -- Pointer events carry window units and the cells are laid out on this
-    -- screen's own surface. On Gold drawWidescreen records the transform; on
-    -- Gen 1 the renderer scales, and frameRects has its origin and draw scale.
+    -- screen's own surface. While this screen scales itself drawWidescreen has
+    -- the transform; otherwise the renderer's frameRects does.
     local function toUI(x, y)
       local t = self.touchXform
       if t and t.sx and t.sx > 0 and t.sy and t.sy > 0 then

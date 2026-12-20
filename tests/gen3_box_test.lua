@@ -4834,4 +4834,25 @@ do
   opts.touch = hadTouch
 end
 
+-- On Gold the transform of a full-screen frame must not be used once FULL SCREEN
+-- is off: the renderer places the screen then.
+do
+  local opts = run.loader.modOptions.gen3_box
+  local hadFull = opts.fullscreen
+  local Renderer = require("src.render.Renderer")
+  local realRects = Renderer.frameRects
+  Renderer.frameRects = function() return { Ux = 2, Uy = 2, uox = 10, uoy = 20 } end
+  local g = fakeGame({})
+  g.save.generation = 2
+  local s = factory.new(g)
+  opts.fullscreen = true
+  s:drawWidescreen(1280, 720)
+  opts.fullscreen = false
+  s:draw()
+  local x, y = s.toUI(10 + 2 * 30, 20 + 2 * 40)
+  T.eq(x .. "," .. y, "30,40", "a tap is placed by the transform in use, not the last full-screen one")
+  Renderer.frameRects = realRects
+  opts.fullscreen = hadFull
+end
+
 T.finish("gen3_box")

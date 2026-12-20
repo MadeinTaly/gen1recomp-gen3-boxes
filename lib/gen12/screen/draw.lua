@@ -283,6 +283,8 @@ return function(mod, lib)
     function self:draw()
       love.graphics.clear(1, 1, 1, 1)
       love.graphics.setColor(0, 0, 0, 1)
+      -- a full-screen frame's transform is not this one's
+      if not self:drawsWidescreen() then self.touchXform = nil end
       -- once a frame, not once a cell
       self.remapNow = parts.remapOff()
 
