@@ -4910,4 +4910,27 @@ do
   love.graphics.getDimensions = realDim
 end
 
+-- The party pane is white outside FULL SCREEN: its captions must not keep the
+-- white ink of the dark scene the box was wearing.
+do
+  local opts, store = run.loader.modOptions.gen3_box, run.loader.modSave.gen3_box
+  local hadBands, hadPapers = opts.bands, store.boxPapers
+  local Font = require("src.render.Font")
+  local realDraw, realColour = Font.draw, love.graphics.setColor
+  opts.bands = "15"
+  store.boxPapers = { [1] = { id = "VOLCANO", art = 1 } }
+  local ink, captions = 0, {}
+  love.graphics.setColor = function(r) ink = r end
+  Font.draw = function() captions[#captions + 1] = ink end
+  local s = factory.new(fakeGame({}, { mon("PIKACHU", 5) }))
+  s:draw()
+  T.eq(captions[1], 1, "over VOLCANO the captions are white")
+  captions = {}
+  s.mode = "party"
+  s:draw()
+  T.eq(captions[1], 0, "on the white party pane they are black")
+  Font.draw, love.graphics.setColor = realDraw, realColour
+  opts.bands, store.boxPapers = hadBands, hadPapers
+end
+
 T.finish("gen3_box")

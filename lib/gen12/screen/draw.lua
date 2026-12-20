@@ -162,7 +162,11 @@ return function(mod, lib)
 
     local function drawPartyBackdrop(L)
       -- in full screen the party pane wears the scene of the cursor's box
-      if not L.full then return end
+      if not L.full then
+        -- a white page: no ink left over from the box's scene
+        parts.setInk(nil)
+        return
+      end
       local paper, style = paperOf(game.save.currentBox), artOf(game.save.currentBox)
       drawWallpaper(paper, L.w, L.h, style, self.paperTick)
       drawBands(L, paper, style, CAPTION_BAND)
