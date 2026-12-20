@@ -7,8 +7,9 @@ next release, and the artist's name goes in the menu next to their work —
 ## Entering
 
 Open a pull request adding your art to `assets/wallpapers/` and a row to the
-style table in `main.lua`. The PR template asks for the only three things
-that matter: **who made it, under what licence, and where it came from.**
+style table, `WALLPAPER_ART` in `lib/gen12/wallpapers.lua`. The PR template
+asks for the only three things that matter: **who made it, under what licence,
+and where it came from.**
 Only CC0 and CC BY are accepted. Without that line the PR does not merge —
 not pedantry, it is what keeps the mod distributable.
 

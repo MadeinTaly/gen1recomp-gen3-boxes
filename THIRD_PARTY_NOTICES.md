@@ -119,8 +119,8 @@ over: here, in the README, and in the menu itself.
 ## Drawn in this repository
 
 Every wallpaper labelled `GEN3 BOX` — the first entry of every category, and
-the only entry 90S has — is drawn procedurally in `main.lua`. No files, no
-imports, nobody else's pixels: shapes, palettes and motion written out in Lua
-and rendered at runtime. They can be previewed without a ROM through
+the only entry 90S has — is drawn procedurally in `lib/gen12/scenes/`. No
+picture files, no imports, nobody else's pixels: shapes, palettes and motion
+written out in Lua and rendered at runtime. They can be previewed without a ROM through
 `tools/render_wallpapers.lua`, which stubs `love.graphics` and writes the
 frames out.

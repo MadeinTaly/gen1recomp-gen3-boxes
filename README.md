@@ -350,9 +350,9 @@ crops of the wrong picture. They are the most open doors in the mod.
 the menu next to it. The check on the pull request measures your layers and
 tells you which of them the box will let move.
 
-The GEN3 BOX ones are drawn procedurally in `main.lua` — no files, no
-imports. Everything else is real pixel art, in **the artist's own colours**:
-CLASSIC shows it whole, GRID BIG shows the same file at twice the size, and
+The GEN3 BOX ones are drawn procedurally in `lib/gen12/scenes/` — no
+picture files, no imports. Everything else is real pixel art, in **the
+artist's own colours**: CLASSIC shows it whole, GRID BIG shows the same file at twice the size, and
 neither one repaints it. What is done to a pack is mechanical and is stated
 in `THIRD_PARTY_NOTICES.md`, along with each item's licence — CC0 or CC BY.
 

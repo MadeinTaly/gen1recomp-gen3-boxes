@@ -298,7 +298,7 @@ end
 -- has to stay aligned with save.party through every length change this
 -- screen makes, not only a removal: grab() shifts the letters behind a
 -- departure down (Mail.removeSlot), and every site that grows save.party
--- again has to make room the same way (gen2InsertPartySlot in main.lua) or
+-- again has to make room the same way (gen2InsertPartySlot) or
 -- a later mon lands wearing an earlier one's letter.
 --
 -- This one runs on a REAL Gold boot rather than on the Gen 1 harness with a
