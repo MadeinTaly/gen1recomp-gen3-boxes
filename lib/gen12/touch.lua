@@ -75,17 +75,28 @@ return function(mod, lib)
     return updatePinch()
   end
 
+  local function forget(id)
+    fingers[id] = nil
+    if pinch and (id == pinch.a or id == pinch.b) then pinch = nil end
+  end
+
+  local function isLift(ev) return ev.phase == "released" or ev.phase == "cancelled" end
+
   local function lifted(f, ev)
     local wasPinch = pinch ~= nil
-    fingers[ev.id] = nil
-    if pinch and (ev.id == pinch.a or ev.id == pinch.b) then pinch = nil end
+    forget(ev.id)
     if ev.phase == "cancelled" or f.moved or wasPinch then return false end
     local slot, panel = live.hitAt(f.x, f.y)
     return slot ~= nil and live.touchTap(slot, panel)
   end
 
   mod.hooks:wrap("input.pointer", function(next, game, ev)
-    if not (ev and settings.touchOn() and onTop(game)) then return next(game, ev) end
+    if not (ev and settings.touchOn() and onTop(game)) then
+      -- lifted over another screen: left here, it would turn every later tap
+      -- into the second finger of a pinch
+      if ev and isLift(ev) then forget(ev.id) end
+      return next(game, ev)
+    end
 
     if ev.phase == "pressed" then
       if not ev.insideGame then return next(game, ev) end
@@ -98,7 +109,7 @@ return function(mod, lib)
 
     local f = fingers[ev.id]
     if f and ev.phase == "moved" and moved(f, ev) then return true end
-    if f and (ev.phase == "released" or ev.phase == "cancelled") and lifted(f, ev) then
+    if f and isLift(ev) and lifted(f, ev) then
       return true
     end
     return next(game, ev)

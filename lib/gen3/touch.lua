@@ -147,10 +147,15 @@ return function(mod, lib)
     if pinch and count() == 2 then pinchZoom() end
   end
 
+  local function forget(id)
+    fingers[id] = nil
+    if count() == 0 then pinch = nil end
+  end
+
   local function fingerLifted(ev)
     local id = ev.id or "mouse"
-    local f = fingers[id]
-    fingers[id] = nil
+    local f, wasPinch = fingers[id], pinch ~= nil
+    forget(id)
     if f and f.drag then
       -- dropped on a slot: put down there; anywhere else: back where it was
       pc.view.dragX, pc.view.dragY = nil, nil
@@ -159,10 +164,9 @@ return function(mod, lib)
       if pc.view.hand then act() end
       -- put back on a page the finger had left: the view goes with it
       pc.view.page = math.floor((pc.view.box - 1) / layout(windowSize()).per)
-    elseif ev.phase == "released" and f and not f.moved and not pinch then
+    elseif ev.phase == "released" and f and not f.moved and not wasPinch then
       viewTap(ev.gameX, ev.gameY)
     end
-    if count() == 0 then pinch = nil end
   end
 
   local function viewPointer(ev)
@@ -211,6 +215,11 @@ return function(mod, lib)
   end
 
   mod.hooks:wrap("input.pointer", function(next, game, ev)
+    -- Lifted after the view closed: left here, it would turn every later tap
+    -- into the second finger of a pinch.
+    if ev and not pc.view and (ev.phase == "released" or ev.phase == "cancelled") then
+      forget(ev.id or "mouse")
+    end
     if not touchOn() then return next(game, ev) end
     if pc.view and BoxStorageUI.open and ev then
       -- two fingers pinching zoom, one lifted where it went down is a tap

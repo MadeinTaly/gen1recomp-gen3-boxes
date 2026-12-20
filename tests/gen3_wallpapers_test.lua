@@ -215,6 +215,38 @@ do
   run.release()
 end
 
+-- ------- a finger lifted after ALL BOXES closed is gone: left registered, it
+-- would make every later tap the second finger of a pinch
+do
+  local R = require("src.mods.Runtime")
+  run = load()
+  BoxStorageUI = require("src.ui.game3.box_storage_ui")
+  BoxStorageUI.open, BoxStorageUI._session, BoxStorageUI._presentation = true, session, nil
+  BoxStorageUI.mode = "browse"
+  storage.currentBox = 1
+  local w, h = require("src.render.GameViewport").dimensions()
+  local function finger(id, phase, x, y)
+    R.call("input.pointer", function() return false end, {},
+      { phase = phase, id = id, insideGame = true, gameX = x, gameY = y })
+  end
+  openAll()
+  finger("first", "pressed", 1, 1)
+  press("b")                 -- the view closes under the finger
+  finger("first", "released", 1, 1)
+  openAll()
+  -- CLOSE BOX is at the bottom, right of the middle: tapped, the view closes
+  for x = math.floor(w / 2), w - 1, 8 do
+    finger("second", "pressed", x, h - 50)
+    finger("second", "released", x, h - 50)
+  end
+  local taken = false
+  for i = 1, 30 do boxes[1].mons[i] = boxes[1].mons[i] or { tag = "g" .. i } end
+  press("a")
+  for i = 1, 30 do if not boxes[1].mons[i] then taken = true end end
+  T.check(not taken, "CLOSE BOX still answers a tap: the A is the cart's again")
+  run.release()
+end
+
 -- ------- the Gen 1/2 options on Gen 3
 local Runtime = require("src.mods.Runtime")
 local function startItems()

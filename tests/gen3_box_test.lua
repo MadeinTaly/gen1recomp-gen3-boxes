@@ -4808,4 +4808,30 @@ do
   store.boxPapers, store.favePapers = oldPapers, oldFaves
 end
 
+-- A finger lifted while another screen is on top is gone. Left registered, it
+-- would make every later tap the second finger of a pinch.
+do
+  local opts = run.loader.modOptions.gen3_box
+  local hadTouch = opts.touch
+  opts.touch = true
+  local g = fakeGame({})
+  local s = factory.new(g)
+  s.toUI = function(x, y) return x, y end
+  local top = s
+  g.stack.top = function() return top end
+  local function finger(id, phase, slot)
+    local x, y = s.cellRect(slot)
+    return run.loader.hooks:call("input.pointer", function() return false end, g,
+      { id = id, phase = phase, gameX = x + 4, gameY = y + 4, insideGame = true })
+  end
+  finger("first", "pressed", 0)
+  top = {}
+  finger("first", "released", 0)
+  top = s
+  finger("second", "pressed", 1)
+  T.eq(finger("second", "released", 1), true, "after that, a tap is still a tap")
+  T.eq(s.col, 1, "and the cursor goes to its cell")
+  opts.touch = hadTouch
+end
+
 T.finish("gen3_box")
