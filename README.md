@@ -43,7 +43,7 @@ engine with Gen 3 (tested on 0.3.97) — see **On Ruby, Sapphire and Emerald**.
 ## On Gold
 
 The mod runs on Pokémon Gold as well as on Red, Blue and Yellow: the manifest
-claims `"games": ["gen1", "gen2"]`, which is what a Gen 2 boot loads a mod on.
+claims `"games": ["gen1", "gen2", "gen3"]`; the `gen2` entry is what a Gen 2 boot loads a mod on.
 Gen 2 support in the engine is a beta, and this port is held to the loader,
 `modkit gen2check` and the headless harness rather than to a full playthrough.
 It ships stable all the same: Gold plays, so a Gen 2 player is updated into

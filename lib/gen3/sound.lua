@@ -13,7 +13,9 @@ return function(mod, lib)
   local function cry(mon)
     if option("placeCry", true) == false or not mon then return end
     pcall(function()
-      require("src.core.game3.audio").playCry(require("src.core.game3.pokemon").speciesOf(mon))
+      local Pokemon = require("src.core.game3.pokemon")
+      if Pokemon.isEgg(mon) then return end   -- the cry would name the hatchling
+      require("src.core.game3.audio").playCry(Pokemon.speciesOf(mon))
     end)
   end
 

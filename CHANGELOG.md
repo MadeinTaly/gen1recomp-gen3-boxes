@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.27.10-beta.1 -- nothing lost in hand
+
+A prerelease: the fixes below pass the suite but have not been played on every
+cart yet. The Update button does not offer it; install it from Launcher → MODS
+→ Gen 3 Box → Versions.
+
+- Gold: the last Pokemon that can still fight can no longer be put in a box
+  beside an Egg or fainted Pokemon, as Gold's own PC refuses.
+- Gold: BOX HEALS refills PP the way the game does, PP Up bonus included.
+- A Pokemon carried when the screen is closed by anything other than B goes
+  back where it came from instead of leaving the save.
+- Ruby, Sapphire, Emerald, FireRed and LeafGreen: an Egg dropped in a box no
+  longer plays the cry of what will hatch from it.
+- Same games: no BOXES row on the START menu in the Safari Zone, the Union Room,
+  link rooms or the Battle Frontier, where the game allows no PC.
+- Same games: closing ALL BOXES with a Pokemon in hand and nowhere to put it
+  keeps the screen open instead of dropping the Pokemon.
+
 ## 1.27.9 -- no ball designs
 
 - The POKE BALL, ULTRA BALL and MASTER BALL skins and the ball pointer are

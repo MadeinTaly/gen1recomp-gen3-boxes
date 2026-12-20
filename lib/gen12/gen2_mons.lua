@@ -53,6 +53,12 @@ return function(mod, lib)
     if type(mon.stats) ~= "table" then return end
     mon.hp = mon.stats.hp
     mon.status = nil
+    -- The engine's own refill: PP Up bonus capped at 7, Ups read off maxPp too.
+    local okMon, Mon = pcall(require, "src.battle.gen2.Mon")
+    if okMon and type(Mon) == "table" and Mon.restoreAllPp
+       and pcall(Mon.restoreAllPp, mon, game.data) then
+      return
+    end
     local moves = game.data and game.data.moves
     if type(moves) ~= "table" or type(mon.moves) ~= "table" then return end
     for _, mv in ipairs(mon.moves) do

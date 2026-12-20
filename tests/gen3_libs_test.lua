@@ -75,6 +75,22 @@ do
   run1.release()
   local run3, reads3 = load(3)
   T.eq(run3.mod and run3.mod.state, "loaded", "Gen 3 loads (" .. tostring(run3.errors[1]) .. ")")
+  -- the BOXES row only on the ordinary START menu: no PC in link, Union Room or Safari
+  do
+    local Runtime = require("src.mods.Runtime")
+    local StartMenu = require("src.ui.game3.start_menu")
+    local function rows(kind)
+      StartMenu._kind = kind
+      local out = Runtime.call("ui.start_menu.items", function(_, items) return items end,
+        {}, { { id = "pokemon", label = "POKEMON" }, { id = "exit", label = "EXIT" } })
+      for _, e in ipairs(out) do if e.id == "gen3_box" then return true end end
+      return false
+    end
+    T.check(rows("normal"), "Gen 3: the START menu gains BOXES")
+    T.check(not rows("safari"), "but not in the Safari Zone")
+    T.check(not rows("union"), "nor in the Union Room")
+    StartMenu._kind = nil
+  end
   run3.release()
   for _, rel in ipairs(libs) do
     local in1, in3 = reads1[rel] == true, reads3[rel] == true

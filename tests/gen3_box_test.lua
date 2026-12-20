@@ -394,6 +394,23 @@ do
   T.check(gen2Game.save.mail.party[2] == nil,
     "and did not stay behind on FIXMON_A's old slot, now FIXMON_A itself")
 
+  -- Gold refuses to box the last mon that can still fight (Boxes.canDeposit):
+  -- an egg or a fainted mon left behind cannot be sent out.
+  do
+    local fighter = { species = "FIXMON_A", level = 5, hp = 20 }
+    local egg = { species = "FIXMON_B", level = 5, hp = 20, isEgg = true }
+    local g = fakeGame({}, { fighter, egg }, D)
+    g.save.generation = 2
+    local s2 = gen2Factory.new(g)
+    g.press("select"); s2:update()   -- to the party
+    g.press("a"); s2:update()        -- pick up the only fighter
+    g.press("select"); s2:update()   -- back to the box
+    g.press("a"); s2:update()        -- try to drop it there
+    T.eq(#g.save.boxes[1], 0, "Gold: the last mon that can fight is not boxed beside an egg")
+    g.press("b"); s2:update()
+    T.eq(g.save.party[#g.save.party], fighter, "and B puts it back in the party")
+  end
+
   -- ------- SU GOLD I POKEMON HANNO I COLORI
   --
   -- `remapOff` chiede "il rimappaggio dell'engine NON colorera' queste
@@ -620,6 +637,31 @@ do
   end
 
   store.heal = false
+end
+
+-- a pop that skips back() (StateStack:clear, a forced close) must not lose
+-- the mon in hand: it is in neither the party nor a box while carried
+do
+  local carried = mon("PIKACHU", 5)
+  local g = fakeGame({ carried })
+  local s = factory.new(g)
+  g.press("a"); s:update()             -- pick it up
+  T.eq(#g.save.boxes[1], 0, "the mon is in hand, out of the box")
+  s:exit()
+  T.eq(g.save.boxes[1][1], carried, "closing the screen puts the carried mon back")
+end
+
+-- Gold's PP refill is the engine's (Mon.restoreAllPp): the PP Up bonus is
+-- capped at 7 a Up, so 40 base PP with three Ups is 61, not 64.
+do
+  local api = assert(loadfile(DIR .. "/lib/gen12/gen2_mons.lua"))()(nil, function()
+    return { defOf = function() return nil end }
+  end)
+  local m = { species = "X", hp = 1, stats = { hp = 50 }, status = "burn",
+              moves = { { id = "BIGPP", pp = 0, ppUps = 3 } } }
+  api.gen2Heal({ data = { moves = { BIGPP = { type = "NORMAL", power = 0, pp = 40 } } } }, m)
+  T.eq(m.hp, 50, "Gold BOX HEALS: full HP")
+  T.eq(m.moves[1].pp, 61, "Gold BOX HEALS: PP Up bonus capped the way the engine caps it")
 end
 
 -- ------- BIG: the surface, and a palette per Pokemon

@@ -44,6 +44,9 @@ return function(mod, lib)
   mod.hooks:wrap("ui.start_menu.items", function(next, game, items)
     items = next(game, items)
     if option("access", "both") == "pc" or type(items) ~= "table" then return items end
+    -- link, Union Room, Safari, Frontier and tutorial menus: the cart allows no PC there
+    local okKind, kind = pcall(function() return require("src.ui.game3.start_menu")._kind end)
+    if okKind and kind ~= nil and kind ~= "normal" then return items end
     -- after POKeMON when the menu has it, else just above EXIT (the last row)
     local at = math.max(0, #items - 1)
     for i, e in ipairs(items) do if e.id == "pokemon" or e.id == "POKEMON" then at = i end end

@@ -88,6 +88,10 @@ return function(mod, lib)
     self.partyAtOpen = partySnapshot()
 
     function self:exit()
+      -- StateStack:pop/clear land here without back(): a mon still in hand is
+      -- in neither the party nor a box and would leave the save with the screen.
+      if self.held and parts.stow then pcall(parts.stow) end
+
       -- not part of BOX HEALS: the follower is refreshed either way
       if partyChangedFrom(self.partyAtOpen or {}) then refreshFollower() end
 

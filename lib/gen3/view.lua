@@ -51,7 +51,12 @@ return function(mod, lib)
     local h = pc.view and pc.view.hand
     -- a Pokemon still in hand goes back where it came from, or wherever the
     -- cart's own restoreHeldMon finds room
-    if h then pcall(StorageMod.restoreHeldMon, session(), h.mon, h.origin) end
+    -- No room (a mail carrier with a full party and full boxes): stay open, as
+    -- the cart's own close does, rather than drop the mon.
+    if h then
+      local ok, placed = pcall(StorageMod.restoreHeldMon, session(), h.mon, h.origin)
+      if not (ok and placed) then refuse(); return end
+    end
     -- the cart's screen comes back on the box the cursor was in
     local _, storage = boxes()
     if storage and pc.view then storage.currentBox = pc.view.box end

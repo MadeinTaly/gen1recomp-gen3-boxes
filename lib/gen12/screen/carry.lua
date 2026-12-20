@@ -75,10 +75,24 @@ return function(mod, lib)
 
     -- On an occupied slot the two trade places, as in Ruby. On an empty one the
     -- mon appends: a box is a compact array.
+    -- Gold refuses to box the last mon that can still fight
+    -- (Boxes.canDeposit, src/core/gen2/Boxes.lua), not just the last mon.
+    local function boxesLastFighter(mon)
+      if not (isGen2(game) and mon and (mon.hp or 0) > 0 and not mon.isEgg) then return false end
+      for _, m in ipairs(game.save.party or {}) do
+        if (m.hp or 0) > 0 and not m.isEgg then return false end
+      end
+      return true
+    end
+
     local function place()
       local set, i = list(), index()
       local held = self.held.mon
       local sitting = set[i]
+      if self.mode == "box" and boxesLastFighter(held) then
+        say(Strings("THAT'S YOUR LAST ONE!"))
+        return
+      end
       if sitting then
         -- grab()'s MAIL guard again, for the mon this swap displaces
         if self.mode == "party" and isGen2(game) and monHoldsMail(sitting) then
@@ -166,5 +180,6 @@ return function(mod, lib)
     parts.place = place
     parts.moveTicked = moveTicked
     parts.back = back
+    parts.stow = stow
   end
 end
