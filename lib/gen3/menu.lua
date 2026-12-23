@@ -85,6 +85,12 @@ return function(mod, lib)
       out[#out + 1] = { name = "MOVE MANY", run = function() pc.startMany() end }
     end
     if on("presets") then out[#out + 1] = { name = "PARTY PRESETS", list = "presets" } end
+    if on("livingDex") then
+      out[#out + 1] = { name = "LIVING DEX", list = "living" }
+      if tools.canUndo(session()) then
+        out[#out + 1] = { name = "UNDO LIVING DEX", run = function() return tools.undoLiving(session()) end }
+      end
+    end
     return out
   end
   local TOOL_LISTS = {
@@ -105,10 +111,16 @@ return function(mod, lib)
                { name = "SAVE OVER IT", run = function() return tools.savePreset(session(), slot) end },
                { name = "DELETE", run = function() tools.presets.keep(slot, nil); return "DELETED." end } }
     end,
+    -- NO first: it moves everything
+    living = function()
+      return { { name = "NO", run = function() end },
+               { name = "YES", run = function() return tools.livingDex(session()) end } }
+    end,
     message = function() return { { name = "OK", run = function() end } } end,
   }
-  local TOOL_TITLES = { tools = "Box tools.", presets = "Party presets.", preset = "This preset." }
-  local TOOL_PARENT = { tools = "menu", presets = "tools", preset = "presets" }
+  local TOOL_TITLES = { tools = "Box tools.", presets = "Party presets.", preset = "This preset.",
+                        living = "Reorder every box?" }
+  local TOOL_PARENT = { tools = "menu", presets = "tools", preset = "presets", living = "tools" }
 
   -- the cart's box menu rows (box_storage_ui.lua box_actions / menu_text),
   -- with ours before CANCEL

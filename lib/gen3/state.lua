@@ -4,7 +4,7 @@
 return function()
   return {
     list = nil,      -- "menu" | "theme" | "wallpaper" | "skin" | "pointer"
-                     -- | "tools" | "presets" | "preset" | "message"
+                     -- | "tools" | "presets" | "preset" | "living" | "message"
     cursor = nil,    -- the row of that list
     before = nil,    -- the skin or pointer to put back on B
     wpBefore = nil,  -- the box's wallpaper to put back on B

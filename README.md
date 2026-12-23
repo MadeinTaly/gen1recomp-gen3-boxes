@@ -91,6 +91,7 @@ Box → OPTIONS** or from the box menu (A on the box name):
 | `SHOW IV/EV` | on by default: the IVs and EVs of the six stats, and the EV total, of the Pokémon under the cursor. In ALL BOXES they sit beside the PKMN DATA card, or under it on a phone held upright; on the cart's own screen they cover its picture. An egg shows nothing |
 | `MOVE MANY` | **off** by default, and needs FULL SCREEN: MOVE MANY in BOX TOOLS (box menu). In ALL BOXES, A or a tap ticks Pokémon in any box, START or a tap on a box's name moves them all into that box, B ends it. No room for all of them, and nobody moves |
 | `PARTY PRESETS` | **off** by default: PARTY PRESETS in BOX TOOLS, as on Gen 1 and 2 (see **PARTY PRESETS**) |
+| `LIVING DEX` | **off** by default: LIVING DEX in BOX TOOLS (see **LIVING DEX**) |
 | touch | a tap is the cart's own A on what was tapped; a drag scrolls what the keys scroll: the box, ALL BOXES' pages, the box menu, SKIN, POINTER and the wallpaper lists; the wheel changes box |
 | WHAT'S NEW | Gen 3's own: once per version on the first PC open, and from WHAT'S NEW in the box menu |
 | WHAT'S NEW | Gen 3's own: once per version on the first PC open, and from WHAT'S NEW in the box menu |
@@ -282,6 +283,21 @@ RECALL finds each Pokémon wherever it has been put since, grown or evolved, and
 sends whoever is in the way to the boxes. It is all or nothing: one of them
 missing, no room for those who leave, a party that could not fight or, on Gold
 and Gen 3, a MAIL carrier that would have to be boxed, and nobody moves.
+
+## LIVING DEX
+
+Ruby, Sapphire, Emerald, FireRed and LeafGreen only, and off by default: turn
+`LIVING DEX` on in the options, then box menu, **BOX TOOLS**, **LIVING DEX**.
+
+After a YES it puts every boxed Pokémon on the slot of its National number,
+thirty a box, and leaves the slots of the missing ones empty. Spare ones and
+eggs go after the last number. The party stays as it is. If the gaps and the
+spares do not fit in the fourteen boxes, nobody moves. **UNDO LIVING DEX** puts
+everyone back, until a Pokémon enters or leaves the boxes or the game is loaded
+again.
+
+Gen 1 and Gold keep each box closed up, with no empty slot between two Pokémon,
+so there it does not exist; SORT, BY DEX orders one box at a time.
 
 ## MARKS
 

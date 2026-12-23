@@ -257,7 +257,7 @@ end
 
 for _, cart in ipairs(CARTS) do
   -- each row: at the default, on, off
-  for key, label in pairs({ moveMany = "MOVE MANY", presets = "PARTY PRESETS" }) do
+  for key, label in pairs({ moveMany = "MOVE MANY", presets = "PARTY PRESETS", livingDex = "LIVING DEX" }) do
     for _, value in ipairs({ "default", true, false }) do
       local options = {}
       if value ~= "default" then options[key] = value end
@@ -411,6 +411,76 @@ for _, cart in ipairs(CARTS) do
     tools("PARTY PRESETS", "2 101", "RECALL")
     T.eq(team(), "A,B,C", cart .. ": one for three with every box full: nobody moves")
     same("no room")
+    run.release()
+  end
+
+  -- ------- LIVING DEX
+  do
+    local run, session, storage = load(cart, { livingDex = true })
+    local national = Pokemon.national
+    -- a Hoenn species' own id is not its number
+    Pokemon.national = function(species) return species >= 277 and species - 25 or species end
+    session.party = mons(1, 7)
+    local boxes = storage.boxes
+    local function put(b, slot, species, fields)
+      local m = { species = species, level = 5, hp = 5, moves = {} }
+      for key, value in pairs(fields or {}) do m[key] = value end
+      boxes[b].mons[slot] = m
+      return m
+    end
+    local treecko, first, spare = put(3, 9, 277), put(1, 5, 25), put(6, 2, 25)
+    put(2, 1, 1); put(14, 30, 31)
+    local hidden = put(1, 1, 4, { isEgg = true })
+    local all = census(session)
+    local before = {}
+    for b = 1, 14 do before[b] = numbersIn(boxes[b]) end
+    T.check(tools("LIVING DEX"), cart .. ": LIVING DEX asks first")
+    T.eq((popup()), "NO", cart .. ": on NO")
+    press("a")
+    T.eq(numbersIn(boxes[1]), before[1], cart .. ": NO moves nobody")
+    tools("LIVING DEX", "YES")
+    T.eq(answer(), "BOXES IN ORDER.", cart .. ": YES")
+    T.eq(numbersIn(boxes[1]), "1:1 25:25", cart .. ": each on its number, gaps left open")
+    T.eq(numbersIn(boxes[2]), "1:31", cart .. ": thirty a box")
+    T.check(boxes[9].mons[12] == treecko, cart .. ": by National number, not by the species' id")
+    T.check(boxes[1].mons[25] == first and boxes[9].mons[13] == spare, cart .. ": the spare one after the last")
+    T.check(boxes[9].mons[14] == hidden and boxes[1].mons[4] == nil, cart .. ": an egg's slot does not name it")
+    T.eq(session.party[1].species, 7, cart .. ": the party is left alone")
+    local now, whole = census(session)
+    T.check(now == all and whole, cart .. ": LIVING DEX: nobody lost or doubled")
+    tools("LIVING DEX", "YES"); answer()
+    T.check(boxes[1].mons[25] == first, cart .. ": twice changes nothing")
+    tools("UNDO LIVING DEX")
+    T.eq(answer(), "UNDONE.", cart .. ": UNDO")
+    tools("LIVING DEX", "NO")
+    T.check(boxes[1].mons[25] == first, cart .. ": UNDO goes back one reorder, not two")
+
+    for b = 1, 14 do boxes[b].mons = {} end
+    boxes[3].mons[9], boxes[1].mons[5] = treecko, first
+    tools("LIVING DEX", "YES"); answer()
+    tools("UNDO LIVING DEX"); answer()
+    T.check(boxes[3].mons[9] == treecko and boxes[1].mons[5] == first, cart .. ": UNDO puts them where they were")
+    T.check(not tools("UNDO LIVING DEX"), cart .. ": once")
+    press("b")
+    T.eq(BoxStorageUI.mode, "browse", cart .. ": still in the PC")
+    -- one withdrawn since: undoing would double it
+    tools("LIVING DEX", "YES")
+    T.eq(answer(), "BOXES IN ORDER.", cart .. ": a new reorder")
+    session.party[2], boxes[1].mons[25] = first, nil
+    all = census(session)
+    tools("UNDO LIVING DEX")
+    T.eq(answer(), "CAN'T UNDO NOW.", cart .. ": UNDO refuses once the boxes hold others")
+    now, whole = census(session)
+    T.check(now == all and whole, cart .. ": and nobody is doubled")
+    -- too many spares behind a high number
+    for b = 1, 14 do boxes[b].mons = {} end
+    put(1, 1, 386 + 25)
+    for i = 2, 30 do put(1, i, 1); put(2, i, 1) end
+    all = census(session)
+    tools("LIVING DEX", "YES")
+    T.eq(answer(), "23 TOO MANY TO FIT.", cart .. ": no room for the gaps and the spares")
+    T.eq(boxes[1].mons[1].species, 411, cart .. ": and nobody moves")
+    Pokemon.national = national
     run.release()
   end
 end

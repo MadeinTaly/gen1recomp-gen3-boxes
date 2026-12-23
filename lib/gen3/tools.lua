@@ -1,4 +1,4 @@
--- BOX TOOLS: MOVE MANY and PARTY PRESETS, what they do to storage.
+-- BOX TOOLS: MOVE MANY, PARTY PRESETS and LIVING DEX, what they do to storage.
 -- Each works on a copy and writes it at the end, so a refusal has moved nothing;
 -- what a function returns is the line to show.
 return function(mod, lib)
@@ -113,5 +113,65 @@ return function(mod, lib)
     return ("PRESET %d IS HERE."):format(slot)
   end
 
-  return { presets = presets, moveMany = moveMany, savePreset = savePreset, recall = recall }
+  -- ------- LIVING DEX
+  --
+  -- Each species on the slot of its National number, empty where there is none:
+  -- only these boxes can hold a gap, Gen 1's and Gold's close up. The spare
+  -- ones follow the last number owned; an egg is one of them, or its slot would
+  -- say what hatches.
+  local undo
+
+  local function livingDex(session)
+    local storage = Storage.ensure(session)
+    local first, spares, last, total = {}, {}, 0, 0
+    eachMon(session, function(mon, where)
+      if where == "party" then return end
+      total = total + 1
+      local number = not Pokemon.isEgg(mon) and Pokemon.national(Pokemon.speciesOf(mon)) or nil
+      if number and number <= BOXES * SLOTS and not first[number] then
+        first[number], last = mon, math.max(last, number)
+      else
+        spares[#spares + 1] = { mon = mon, number = number or math.huge, order = total }
+      end
+    end)
+    local over = last + #spares - BOXES * SLOTS
+    if over > 0 then return ("%d TOO MANY TO FIT."):format(over) end
+    table.sort(spares, function(a, b)
+      if a.number ~= b.number then return a.number < b.number end
+      return a.order < b.order
+    end)
+    local layout = {}
+    for b = 1, BOXES do layout[b] = {} end
+    local function put(at, mon) layout[math.floor((at - 1) / SLOTS) + 1][(at - 1) % SLOTS + 1] = mon end
+    for number, mon in pairs(first) do put(number, mon) end
+    for i, spare in ipairs(spares) do put(last + i, spare.mon) end
+    undo = { storage = storage, layout = copyOf(storage) }
+    write(storage, layout)
+    return "BOXES IN ORDER."
+  end
+
+  local function canUndo(session) return undo ~= nil and undo.storage == Storage.ensure(session) end
+
+  -- Only while the boxes hold exactly who they held: putting back an old layout
+  -- would double who left since and drop who came.
+  local function undoLiving(session)
+    if not canUndo(session) then return "CAN'T UNDO NOW." end
+    local before, same = {}, true
+    for b = 1, BOXES do for slot = 1, SLOTS do
+      local mon = undo.layout[b][slot]
+      if mon then before[mon] = true end
+    end end
+    eachMon(session, function(mon, where)
+      if where == "party" then return end
+      if not before[mon] then same = false end
+      before[mon] = nil
+    end)
+    if not same or next(before) then return "CAN'T UNDO NOW." end
+    write(undo.storage, undo.layout)
+    undo = nil
+    return "UNDONE."
+  end
+
+  return { presets = presets, moveMany = moveMany, savePreset = savePreset, recall = recall,
+           livingDex = livingDex, canUndo = canUndo, undoLiving = undoLiving }
 end
