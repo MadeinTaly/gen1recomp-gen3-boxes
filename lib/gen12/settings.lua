@@ -53,6 +53,7 @@ return function(mod)
     -- What the BOX MENU carries beyond the essentials: off, the row is not there.
     -- What moves Pokemon ships off.
     { key = "duplicates", label = "FIND DUPLICATES", type = "toggle", default = true },
+    { key = "boxInfo", label = "BOX INFO", type = "toggle", default = true },
     { key = "moveMany", label = "MOVE MANY", type = "toggle", default = false },
     -- How opaque each slot is over the wallpaper.
     { key = "slots", label = "SLOTS", type = "choice", default = "15",
@@ -151,6 +152,7 @@ return function(mod)
     animateOn = function() return option("animate") ~= false end,
     owSpritesOn = function() return option("owSprites") == true end,
     duplicatesOn = function() return option("duplicates") == true end,
+    boxInfoOn = function() return option("boxInfo") == true end,
     moveManyOn = function() return option("moveMany") == true end,
     animMode = function() return option("anim", "all") end,
   }

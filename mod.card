@@ -22,6 +22,7 @@ return {
       "FIND: search every box from the cursor forward by species substring, by type, by mark or for DUPLICATES, wrapping back to where it started; START on the header is FIND NEXT",
       "JUMP TO BOX: the twelve boxes with their names and how full each one is, without the vanilla PC's save prompt",
       "SORT: BY DEX, BY LEVEL (strongest first), BY NAME or BY TYPE, stable, in place, and UNDO for the last one while the screen is open",
+      "BOX INFO: slots used, distinct species and the lowest, average and highest level of a box",
       "MOVE MANY (off by default): tick several Pokemon in a box and move them together, all or none",
       "MARKS: Gen 3's circle, square, triangle and heart, stored on the Pokemon and drawn in the corner of its cell; MARK MODE is how they are set",
       "NAME BOX: eight glyphs through the engine's own naming screen, stored in the save rather than the install",

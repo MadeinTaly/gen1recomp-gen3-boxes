@@ -145,6 +145,7 @@ version. `BOX MENU → WHAT'S NEW` reopens it whenever you like.
 | `CURSOR WRAP` | on / off | whether the cursor wraps at the edges |
 | `BOX HEALS` | on / off | rest everything in storage when the screen closes |
 | `FIND DUPLICATES` | on / off | the DUPLICATES row of FIND. On by default |
+| `BOX INFO` | on / off | the BOX INFO row of the BOX MENU: slots used here and in every box, distinct species, and the lowest, average and highest level. An egg counts as a slot only. On by default |
 | `MOVE MANY` | on / off | the MOVE MANY row of the BOX MENU. **Off** by default |
 | `PLACE CRY` | on / off | play the Pokémon's cry every time one lands in a slot |
 | `GRID` | `CLASSIC` / `BIG` | a 320×288 surface, full-size pics, and a palette per Pokémon |

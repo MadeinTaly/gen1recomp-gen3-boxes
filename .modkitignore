@@ -1,6 +1,7 @@
 # Stays in the repo, out of the distributed package: the suite requires
 # engine modules, which reads as a private require against the shipped
 # archive (CONTRIBUTING-mods.md "What the PR must contain", 2).
+tests/gen12_tools_test.lua
 tests/gen3_box_test.lua
 tests/gen3_libs_test.lua
 tests/gen3_storage_test.lua

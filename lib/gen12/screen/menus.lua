@@ -188,6 +188,33 @@ return function(mod, lib)
       }))
     end
 
+    -- An egg fills a slot and is nothing else here: its level is the hatchling's.
+    local function openBoxInfo(boxMenu)
+      local boxes = Boxes.ensure(game.save)
+      local set, total = boxes[game.save.currentBox], 0
+      for i = 1, Boxes.COUNT do total = total + #boxes[i] end
+      local species, kinds, levels = {}, 0, {}
+      for _, mon in ipairs(set) do
+        if not mon.isEgg then
+          levels[#levels + 1] = mon.level or 0
+          if not species[mon.species] then species[mon.species], kinds = true, kinds + 1 end
+        end
+      end
+      local low, high, sum = levels[1], levels[1], 0
+      for _, level in ipairs(levels) do
+        low, high, sum = math.min(low, level), math.max(high, level), sum + level
+      end
+      local average = #levels > 0 and math.floor(sum / #levels + 0.5) or nil
+      pushList("info", boxName(game.save.currentBox), {
+        { label = Strings("IN THIS BOX"), right = ("%d/%d"):format(#set, Boxes.CAPACITY) },
+        { label = Strings("IN ALL"), right = ("%d/%d"):format(total, Boxes.COUNT * Boxes.CAPACITY) },
+        { label = Strings("SPECIES"), right = tostring(kinds) },
+        { label = Strings("LOWEST LV"), right = tostring(low or "--") },
+        { label = Strings("AVERAGE LV"), right = tostring(average or "--") },
+        { label = Strings("HIGHEST LV"), right = tostring(high or "--") },
+      }, function(_, menu) closeAll(menu, boxMenu) end)
+    end
+
     -- A ticks, START moves. Ticks belong to the box they were made in, because
     -- slot numbers mean nothing in another.
     local function toggleMoveMany()
@@ -199,7 +226,8 @@ return function(mod, lib)
 
     -- The rows that open something are handed the box menu, to close it later.
     local OPENS = { find = openFindMenu, sort = openSortMenu, jump = openJumpMenu,
-                    namebox = openNameBoxScreen, wallpaper = openChooser }
+                    namebox = openNameBoxScreen, wallpaper = openChooser,
+                    info = openBoxInfo }
     -- The rest act and go back to the grid.
     local ACTS = {
       findnext = function() findNext(self.findQuery) end,
@@ -218,6 +246,7 @@ return function(mod, lib)
       row(Strings("WALLPAPER"), "wallpaper")
       row(Strings("MARK MODE"), "markmode")
       if settings.moveManyOn() then row(Strings("MOVE MANY"), "movemany") end
+      if settings.boxInfoOn() then row(Strings("BOX INFO"), "info") end
       row(Strings("WHAT'S NEW"), "news")
       row(Strings("CANCEL"), "cancel")
       pushList("menu", boxName(game.save.currentBox), items, function(item, menu)
