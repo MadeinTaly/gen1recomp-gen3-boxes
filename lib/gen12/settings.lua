@@ -56,6 +56,7 @@ return function(mod)
     { key = "boxInfo", label = "BOX INFO", type = "toggle", default = true },
     { key = "compare", label = "COMPARE", type = "toggle", default = true },
     { key = "moveMany", label = "MOVE MANY", type = "toggle", default = false },
+    { key = "presets", label = "PARTY PRESETS", type = "toggle", default = false },
     -- How opaque each slot is over the wallpaper.
     { key = "slots", label = "SLOTS", type = "choice", default = "15",
       choices = {
@@ -156,6 +157,7 @@ return function(mod)
     boxInfoOn = function() return option("boxInfo") == true end,
     compareOn = function() return option("compare") == true end,
     moveManyOn = function() return option("moveMany") == true end,
+    presetsOn = function() return option("presets") == true end,
     animMode = function() return option("anim", "all") end,
   }
 end

@@ -148,6 +148,7 @@ version. `BOX MENU → WHAT'S NEW` reopens it whenever you like.
 | `COMPARE` | on / off | the COMPARE row of the BOX MENU: A on two Pokémon, in any box or the party, opens them side by side with level, types and stats. It changes nothing; an egg shows only its name. On by default |
 | `BOX INFO` | on / off | the BOX INFO row of the BOX MENU: slots used here and in every box, distinct species, and the lowest, average and highest level. An egg counts as a slot only. On by default |
 | `MOVE MANY` | on / off | the MOVE MANY row of the BOX MENU. **Off** by default |
+| `PARTY PRESETS` | on / off | the PARTY PRESETS row of the BOX MENU: six parties to save and call back. **Off** by default |
 | `PLACE CRY` | on / off | play the Pokémon's cry every time one lands in a slot |
 | `GRID` | `CLASSIC` / `BIG` | a 320×288 surface, full-size pics, and a palette per Pokémon |
 | `PEEK NEXT BOX` | on / off | show the neighbouring boxes sliced by the screen edge, the way Pokémon Box does. On by default |
@@ -268,6 +269,17 @@ them leaves both boxes exactly as they were. The ticks belong to the box
 they were made in — walking to another box to tick more would build a
 selection whose slot numbers mean different things in different places, so
 the ticks stay where they were made and the other box is where they land.
+
+## PARTY PRESETS
+
+Off by default: turn `PARTY PRESETS` on in the options, then open the BOX MENU
+and choose it. An empty line saves the party as it is; a saved one offers
+**RECALL**, **SAVE OVER IT** and **DELETE**.
+
+RECALL finds each Pokémon wherever it has been put since, grown or evolved, and
+sends whoever is in the way to the boxes. It is all or nothing: one of them
+missing, no room for those who leave, a party that could not fight or, on Gold,
+a MAIL carrier that would have to be boxed, and nobody moves.
 
 ## MARKS
 

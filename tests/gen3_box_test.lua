@@ -1180,6 +1180,7 @@ checkSwitch("duplicates", "DUPLICATES", true, "FIND")
 checkSwitch("moveMany", "MOVE MANY", false)
 checkSwitch("boxInfo", "BOX INFO", true)
 checkSwitch("compare", "COMPARE", true)
+checkSwitch("presets", "PARTY PRESETS", false)
 
 -- ------- JUMP TO BOX
 --

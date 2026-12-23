@@ -228,7 +228,7 @@ return function(mod, lib)
     -- The rows that open something are handed the box menu, to close it later.
     local OPENS = { find = openFindMenu, sort = openSortMenu, jump = openJumpMenu,
                     namebox = openNameBoxScreen, wallpaper = openChooser,
-                    info = openBoxInfo }
+                    info = openBoxInfo, presets = parts.openPresets }
     -- The rest act and go back to the grid.
     local ACTS = {
       findnext = function() findNext(self.findQuery) end,
@@ -248,6 +248,7 @@ return function(mod, lib)
       row(Strings("WALLPAPER"), "wallpaper")
       row(Strings("MARK MODE"), "markmode")
       if settings.moveManyOn() then row(Strings("MOVE MANY"), "movemany") end
+      if settings.presetsOn() then row(Strings("PARTY PRESETS"), "presets") end
       if settings.compareOn() then row(Strings("COMPARE"), "compare") end
       if settings.boxInfoOn() then row(Strings("BOX INFO"), "info") end
       row(Strings("WHAT'S NEW"), "news")
@@ -264,6 +265,8 @@ return function(mod, lib)
       end)
     end
 
+    parts.pushList = pushList
+    parts.closeAll = closeAll
     parts.showStats = showStats
     parts.openBoxMenu = openBoxMenu
   end

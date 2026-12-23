@@ -1,6 +1,6 @@
 -- The box screen of Gen 1 and Gold: its state, and the parts that act on it
 local PARTS = { "surface", "exit", "captions", "grid", "carry", "search", "marking", "zones",
-                "overworld", "pics", "news", "compare", "chooser", "menus", "input", "draw" }
+                "overworld", "pics", "news", "compare", "chooser", "presets", "menus", "input", "draw" }
 
 return function(mod, lib)
   local Boxes = require("src.pokemon.Boxes")

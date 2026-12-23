@@ -24,6 +24,7 @@ return {
       "SORT: BY DEX, BY LEVEL (strongest first), BY NAME or BY TYPE, stable, in place, and UNDO for the last one while the screen is open",
       "COMPARE: two Pokemon side by side, with level, types and stats",
       "BOX INFO: slots used, distinct species and the lowest, average and highest level of a box",
+      "PARTY PRESETS (off by default): save up to six parties and call one back from the boxes, whole or not at all",
       "MOVE MANY (off by default): tick several Pokemon in a box and move them together, all or none",
       "MARKS: Gen 3's circle, square, triangle and heart, stored on the Pokemon and drawn in the corner of its cell; MARK MODE is how they are set",
       "NAME BOX: eight glyphs through the engine's own naming screen, stored in the save rather than the install",
