@@ -143,6 +143,8 @@ version. `BOX MENU → WHAT'S NEW` reopens it whenever you like.
 | `OPEN FROM` | `START+PC` / `START` / `PC` | where the BOXES entry appears |
 | `CURSOR WRAP` | on / off | whether the cursor wraps at the edges |
 | `BOX HEALS` | on / off | rest everything in storage when the screen closes |
+| `FIND DUPLICATES` | on / off | the DUPLICATES row of FIND. On by default |
+| `MOVE MANY` | on / off | the MOVE MANY row of the BOX MENU. **Off** by default |
 | `PLACE CRY` | on / off | play the Pokémon's cry every time one lands in a slot |
 | `GRID` | `CLASSIC` / `BIG` | a 320×288 surface, full-size pics, and a palette per Pokémon |
 | `PEEK NEXT BOX` | on / off | show the neighbouring boxes sliced by the screen edge, the way Pokémon Box does. On by default |
@@ -223,7 +225,8 @@ started. Open the BOX MENU and choose FIND, then pick a search kind:
   in the data each time, so a mod that adds species does not need to be named
   here.
 - **MARK** — pick from the four marks: CIRCLE, SQUARE, TRIANGLE, HEART.
-- **DUPLICATES** — every Pokémon whose species the boxes hold more than once.
+- **DUPLICATES** — every Pokémon whose species the boxes hold more than once
+  (`FIND DUPLICATES` in the options takes the row away).
   Eggs are neither found nor counted.
 
 A hit lands the cursor on that Pokémon and reports its name in the footer. A
@@ -252,7 +255,8 @@ UNDO refuses if the box has changed (a Pokémon arrived or left), and says so.
 
 ## MOVE MANY
 
-Open the BOX MENU and choose **MOVE MANY**. **A** ticks and unticks a
+Off by default: turn `MOVE MANY` on in the options, then open the BOX MENU and
+choose **MOVE MANY**. **A** ticks and unticks a
 Pokémon, **START** moves everything ticked into whichever box you are
 looking at, and the BOX MENU entry again turns it off.
 

@@ -1136,8 +1136,8 @@ do
   T.check(menu ~= nil, "A on the header opens a menu titled with the box's name")
   T.check(menu == game.stack:top(), "and it is what is now on top of the stack")
   T.eq(labels(menu.items),
-    "FIND|SORT|JUMP TO BOX|NAME BOX|WALLPAPER|MARK MODE|MOVE MANY|WHAT'S NEW|CANCEL",
-    "holding FIND, SORT, JUMP TO BOX, NAME BOX, WALLPAPER, MARK MODE, MOVE MANY, WHAT'S NEW and CANCEL")
+    "FIND|SORT|JUMP TO BOX|NAME BOX|WALLPAPER|MARK MODE|WHAT'S NEW|CANCEL",
+    "holding FIND, SORT, JUMP TO BOX, NAME BOX, WALLPAPER, MARK MODE, WHAT'S NEW and CANCEL")
 
   for i, item in ipairs(menu.items) do
     if item.label == "CANCEL" then menu.index = i end
@@ -1145,6 +1145,39 @@ do
   game.press("a"); menu:update()
   T.check(game.stack:top() == nil, "CANCEL closes the box menu, landing on the grid")
 end
+
+-- ------- the rows with a switch of their own: at the default, on and off
+--
+-- menuRows(options, submenu) is what the BOX MENU, or a menu under it, lists.
+local opts = run.loader.modOptions.gen3_box
+local function menuRows(options, submenu, game)
+  for key, value in pairs(options) do opts[key] = value end
+  game = game or fakeGame({})
+  local screen = factory.new(game)
+  screen.header = true
+  game.press("a"); screen:update()
+  local menu = game.stack:top()
+  if submenu then
+    for i, item in ipairs(menu.items) do if item.label == submenu then menu.index = i end end
+    game.press("a"); menu:update()
+    menu = game.stack:top()
+  end
+  for key in pairs(options) do opts[key] = nil end
+  return menu.items
+end
+local function optionDefault(key)
+  for _, row in ipairs(run.loader.optionSchemas.gen3_box) do
+    if row.key == key then return row.default end
+  end
+end
+local function checkSwitch(key, label, default, submenu)
+  T.eq(optionDefault(key), default, label .. ": the default it ships with")
+  T.eq(has(menuRows({}, submenu), label), default, label .. ": the menu at the default")
+  T.check(has(menuRows({ [key] = true }, submenu), label), label .. " on: the row is there")
+  T.check(not has(menuRows({ [key] = false }, submenu), label), label .. " off: no row")
+end
+checkSwitch("duplicates", "DUPLICATES", true, "FIND")
+checkSwitch("moveMany", "MOVE MANY", false)
 
 -- ------- JUMP TO BOX
 --

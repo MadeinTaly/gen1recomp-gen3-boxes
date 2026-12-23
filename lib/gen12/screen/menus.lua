@@ -3,7 +3,8 @@ return function(mod, lib)
   local Boxes = require("src.pokemon.Boxes")
   local Screens = require("src.ui.Screens")
   local Strings = require("src.core.Strings")
-  local isGen2 = lib("gen12/settings").isGen2
+  local settings = lib("gen12/settings")
+  local isGen2 = settings.isGen2
   local boxName = lib("gen12/storage").boxName
   local MARK_ORDER = lib("gen12/marks").MARK_ORDER
 
@@ -104,12 +105,15 @@ return function(mod, lib)
     end
 
     local function openFindMenu(boxMenu)
-      pushList("find", Strings("FIND"), {
+      local items = {
         { label = Strings("SPECIES"), value = "species" },
         { label = Strings("TYPE"), value = "type" },
         { label = Strings("MARK"), value = "mark" },
-        { label = Strings("DUPLICATES"), value = "duplicate" },
-      }, function(item, menu)
+      }
+      if settings.duplicatesOn() then
+        items[#items + 1] = { label = Strings("DUPLICATES"), value = "duplicate" }
+      end
+      pushList("find", Strings("FIND"), items, function(item, menu)
         if item.value == "duplicate" then
           runFind({ kind = "duplicate" }, { menu, boxMenu })
           return
@@ -213,7 +217,7 @@ return function(mod, lib)
       row(Strings("NAME BOX"), "namebox")
       row(Strings("WALLPAPER"), "wallpaper")
       row(Strings("MARK MODE"), "markmode")
-      row(Strings("MOVE MANY"), "movemany")
+      if settings.moveManyOn() then row(Strings("MOVE MANY"), "movemany") end
       row(Strings("WHAT'S NEW"), "news")
       row(Strings("CANCEL"), "cancel")
       pushList("menu", boxName(game.save.currentBox), items, function(item, menu)
