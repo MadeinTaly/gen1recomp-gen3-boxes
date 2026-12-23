@@ -651,6 +651,55 @@ do
   T.eq(g.save.boxes[1][1], carried, "closing the screen puts the carried mon back")
 end
 
+-- the same with the open box and the party both full: another box takes it
+do
+  local full, six = {}, {}
+  for i = 1, 20 do full[i] = mon("ABRA", i) end
+  for i = 1, 6 do six[i] = mon("PIKACHU", i) end
+  local g = fakeGame(full, six)
+  local s = factory.new(g)
+  local carried = mon("BULBASAUR", 5)
+  s.held = { mon = carried, from = "box" }
+  s:exit()
+  T.eq(g.save.boxes[2][1], carried, "a full box and party do not lose the carried mon")
+  T.eq(#g.save.boxes[1], 20, "and the full box is not overfilled")
+end
+
+-- loading a save replaces game.save before the stack is popped
+do
+  local carried = mon("PIKACHU", 5)
+  local g = fakeGame({ carried })
+  local s = factory.new(g)
+  g.press("a"); s:update()
+  g.save = fakeGame({ mon("PIKACHU", 5) }, { mon("ABRA", 5) }).save
+  s:exit()
+  T.eq(#g.save.boxes[1], 1, "the mon in hand is not duplicated into a loaded save")
+  T.eq(#g.save.party, 1, "nor into its party")
+end
+
+-- Gold: a swap can leave the last fighter in hand with the party full, and B
+-- must not box it when A refuses to
+do
+  local party = { mon("PIKACHU", 5) }
+  party[1].hp = 9
+  for i = 2, 6 do party[i] = mon("ABRA", i); party[i].hp = 0 end
+  local fainted = mon("BULBASAUR", 5)
+  fainted.hp = 0
+  local fighter = party[1]
+  local g = fakeGame({ fainted }, party)
+  g.save.generation = 2
+  local s = factory.new(g)
+  g.press("a"); s:update()             -- the fainted one, from the box
+  g.press("select"); s:update()
+  g.press("a"); s:update()             -- swapped with the last fighter
+  T.eq(s.held and s.held.mon, fighter, "the last fighter is in hand")
+  g.press("b"); s:update()
+  T.eq(s.held and s.held.mon, fighter, "B keeps Gold's last fighter in hand")
+  T.eq(#g.save.boxes[1], 0, "rather than boxing it")
+  s:exit()
+  T.eq(g.save.boxes[1][1], fighter, "a forced close still saves it")
+end
+
 -- Gold's PP refill is the engine's (Mon.restoreAllPp): the PP Up bonus is
 -- capped at 7 a Up, so 40 base PP with three Ups is 61, not 64.
 do

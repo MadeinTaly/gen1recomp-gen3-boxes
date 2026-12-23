@@ -122,12 +122,22 @@ return function(mod, lib)
     -- Puts the carried mon back where it came from, else in the other pane, and
     -- refuses rather than overflowing a full box.
     local function stow()
-      local function box() return dropInto(boxList(game), Boxes.CAPACITY) end
+      -- place()'s guard: B must not box Gold's last fighter either
+      local lastFighter = boxesLastFighter(self.held.mon)
+      local function box()
+        return not lastFighter and dropInto(boxList(game), Boxes.CAPACITY)
+      end
       local function party() return dropInto(game.save.party, Party.MAX) end
       local done
       if self.held.from == "box" then done = box() or party() else done = party() or box() end
       if not done then say(Strings("NO ROOM ANYWHERE!")) end
       return done
+    end
+
+    -- The screen is going away, so refusing would lose the mon: any box will do.
+    local function stowAnywhere()
+      if stow() then return end
+      if Boxes.deposit(game.save, self.held.mon) then self.held = nil end
     end
 
     -- Moves everything ticked into the current box, in order, or nothing at all.
@@ -180,6 +190,6 @@ return function(mod, lib)
     parts.place = place
     parts.moveTicked = moveTicked
     parts.back = back
-    parts.stow = stow
+    parts.stowAnywhere = stowAnywhere
   end
 end
