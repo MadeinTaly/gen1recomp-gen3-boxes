@@ -283,4 +283,28 @@ T.check(storage.boxes[1].mons[1] == kept or BoxStorageUI.holdingMon == kept,
   "FULL SCREEN spento: SELECT non apre ALL BOXES (la A resta del gioco)")
 run.release()
 
+-- a Pokemon in ALL BOXES' hand blocks saving, and a return to the title drops
+-- it instead of putting it in the next save
+run = load()
+BoxStorageUI = require("src.ui.game3.box_storage_ui")
+BoxStorageUI.open, BoxStorageUI._session, BoxStorageUI._presentation = true, session, nil
+BoxStorageUI.mode, storage.currentBox = "browse", 1
+storage.boxes[1].mons[1] = kept
+openAll()
+T.check(not BoxStorageUI.hasPendingMon(), "ALL BOXES a mano vuota non blocca il salvataggio")
+press("a")
+T.eq(storage.boxes[1].mons[1], nil, "il Pokemon e' in mano")
+T.check(BoxStorageUI.hasPendingMon(), "con un Pokemon in mano il gioco non salva")
+BoxStorageUI.reset()
+local nextSession = { version = "emerald" }
+local nextStorage = Storage.ensure(nextSession)
+BoxStorageUI.open, BoxStorageUI._session, BoxStorageUI.mode = true, nextSession, "browse"
+press("b")
+local copies = #(nextSession.party or {})
+for _, b in ipairs(nextStorage.boxes) do
+  for slot = 1, Storage.IN_BOX_COUNT do if b.mons[slot] then copies = copies + 1 end end
+end
+T.eq(copies, 0, "dopo il titolo non finisce nel salvataggio successivo")
+run.release()
+
 T.finish("gen3_wallpapers")

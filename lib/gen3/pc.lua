@@ -6,7 +6,8 @@ return function(mod, lib)
   local cry = lib("gen3/sound").cry
   local menuLib = lib("gen3/menu")
   local active, session = menuLib.active, menuLib.session
-  local zoom = lib("gen3/view").zoom
+  local viewLib = lib("gen3/view")
+  local zoom, hidePad = viewLib.zoom, viewLib.hidePad
   local touch = lib("gen3/touch")
   local press, touchOn = touch.press, touch.touchOn
 
@@ -18,6 +19,23 @@ return function(mod, lib)
     local r = inputBefore(input)
     if held and BoxStorageUI.holdingMon == nil and not pc.view then cry(held) end
     return r
+  end
+
+  -- Game3:saveGame refuses while the cart holds a Pokemon; the one in ALL BOXES'
+  -- hand is in no box either, and a save now would be without it
+  local pendingBefore = BoxStorageUI.hasPendingMon
+  BoxStorageUI.hasPendingMon = function()
+    if BoxStorageUI.open and pc.view and pc.view.hand then return true end
+    return pendingBefore()
+  end
+
+  -- Back to the title: what the hand held belongs to the session left behind,
+  -- and closeView would put it in the next one loaded.
+  local resetBox = BoxStorageUI.reset
+  BoxStorageUI.reset = function(...)
+    pc.view, pc.resume = nil, nil
+    hidePad(false)
+    return resetBox(...)
   end
 
   -- BOX HEALS: closing the PC rests everything in storage -- full HP,
