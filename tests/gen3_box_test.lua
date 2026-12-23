@@ -700,6 +700,18 @@ do
   T.eq(g.save.boxes[1][1], fighter, "a forced close still saves it")
 end
 
+-- a marked egg shows its mark, so FIND MARK stops on it
+do
+  local egg = mon("PIKACHU", 5)
+  egg.isEgg, egg.gen3Marks = true, "1000"
+  local g = fakeGame({ mon("ABRA", 5), egg })
+  local s = factory.new(g)
+  s.findQuery = { kind = "mark", value = "CIRCLE" }
+  s.header = true
+  g.press("start"); s:update()
+  T.eq(s.col, 1, "FIND MARK finds a marked egg")
+end
+
 -- Gold's PP refill is the engine's (Mon.restoreAllPp): the PP Up bonus is
 -- capped at 7 a Up, so 40 base PP with three Ups is 61, not 64.
 do

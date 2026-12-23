@@ -121,7 +121,7 @@ return function(mod, lib)
 
     local function matchesQuery(mon, query)
       -- By its species an egg must not match (#8); by name it still does.
-      if mon.isEgg then
+      if mon.isEgg and query.kind ~= "mark" then
         if query.kind ~= "species" then return false end
         return (mon.nickname or "EGG"):lower():find(query.value:lower(), 1, true) ~= nil
       end
