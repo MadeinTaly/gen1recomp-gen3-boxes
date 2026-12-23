@@ -131,7 +131,7 @@ return function(mod, lib)
     -- pageBox by a row of panels, on the axis that has more than one panel.
     self.touchScroll = function(dir, axis)
       -- a popup owns the finger as it owns the keys
-      if self.news or self.paperPick or self.markWindow then
+      if self.news or self.paperPick or self.markWindow or parts.comparing() then
         local btn
         if self.news or axis == "x" then btn = dir > 0 and "right" or "left"
         else btn = dir > 0 and "down" or "up" end
@@ -198,7 +198,7 @@ return function(mod, lib)
     -- Both answer true when they did something, so the hook knows whether to
     -- consume the event.
     self.touchTap = function(i0, panel)
-      if self.news or self.paperPick or self.markWindow then return false end
+      if self.news or self.paperPick or self.markWindow or parts.comparing() then return false end
       local c, r = i0 % cols(), math.floor(i0 / cols())
       local otherPanel = panel ~= nil and panel ~= (self.panel or 0)
       if otherPanel or c ~= self.col or r ~= self.row then

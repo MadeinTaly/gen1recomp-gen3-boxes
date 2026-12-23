@@ -1136,8 +1136,8 @@ do
   T.check(menu ~= nil, "A on the header opens a menu titled with the box's name")
   T.check(menu == game.stack:top(), "and it is what is now on top of the stack")
   T.eq(labels(menu.items),
-    "FIND|SORT|JUMP TO BOX|NAME BOX|WALLPAPER|MARK MODE|BOX INFO|WHAT'S NEW|CANCEL",
-    "holding FIND, SORT, JUMP TO BOX, NAME BOX, WALLPAPER, MARK MODE, BOX INFO, WHAT'S NEW and CANCEL")
+    "FIND|SORT|JUMP TO BOX|NAME BOX|WALLPAPER|MARK MODE|COMPARE|BOX INFO|WHAT'S NEW|CANCEL",
+    "holding FIND, SORT, JUMP TO BOX, NAME BOX, WALLPAPER, MARK MODE, COMPARE, BOX INFO, WHAT'S NEW and CANCEL")
 
   for i, item in ipairs(menu.items) do
     if item.label == "CANCEL" then menu.index = i end
@@ -1179,6 +1179,7 @@ end
 checkSwitch("duplicates", "DUPLICATES", true, "FIND")
 checkSwitch("moveMany", "MOVE MANY", false)
 checkSwitch("boxInfo", "BOX INFO", true)
+checkSwitch("compare", "COMPARE", true)
 
 -- ------- JUMP TO BOX
 --

@@ -315,6 +315,7 @@ return function(mod, lib)
 
       drawFooter(L, onHeader)
       drawMarkWindow()
+      if parts.comparing() then parts.drawCompare() end
       if self.news then parts.drawNews() end
     end
   end

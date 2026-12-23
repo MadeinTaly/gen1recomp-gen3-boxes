@@ -87,9 +87,9 @@ return function(mod, lib)
     end
     self.wrapNews = wrapTo
 
-    local function drawNews()
-      local page = PAGES[self.news.page]
-      if not page then return end
+    -- The framed white page over the grid; COMPARE's too. paint() gets where to
+    -- write, one font pixel, the width inside and the page's bottom.
+    local function drawPage(paint)
       local L = layout(game)
       local x, y, w, h, k = newsRect(L)
       local g = love.graphics
@@ -111,29 +111,37 @@ return function(mod, lib)
       if scaled then left, top, step = 0, 0, 1 end
       local bottom = top + (scaled and h / k or h)
       left = left + 8 * step
-      local ty = top + 8 * step
       g.setColor(0, 0, 0, 1)
-      Font.draw(fitTo(Strings("%s %s", page.title, self.newsVersion), inner), left, ty)
-      ty = ty + 14 * step
-      for _, entry in ipairs(page.lines) do
-        for _, line in ipairs(wrapTo(entry[1], inner)) do
-          if ty + 8 * step <= bottom - 14 * step then
-            if entry[2] then g.setColor(ACCENT[1], ACCENT[2], ACCENT[3], 1)
-            else g.setColor(0, 0, 0, 1) end
-            Font.draw(line, left, ty)
-            ty = ty + 10 * step
-          end
-        end
-      end
-
-      g.setColor(0, 0, 0, 1)
-      local keys = self.news.page >= #PAGES and "A:CLOSE" or "A:NEXT B:EXIT"
-      Font.draw(fitTo(Strings("%d/%d %s", self.news.page, #PAGES, keys), inner),
-        left, bottom - 12 * step)
+      paint(left, top + 8 * step, step, inner, bottom)
       if scaled then pcall(g.pop) end
       -- real colours, or the shade remap greys the accent
       markTrueColor(x, y, w, h)
       g.setColor(0, 0, 0, 1)
+    end
+
+    local function drawNews()
+      local page = PAGES[self.news.page]
+      if not page then return end
+      local g = love.graphics
+      drawPage(function(left, ty, step, inner, bottom)
+        Font.draw(fitTo(Strings("%s %s", page.title, self.newsVersion), inner), left, ty)
+        ty = ty + 14 * step
+        for _, entry in ipairs(page.lines) do
+          for _, line in ipairs(wrapTo(entry[1], inner)) do
+            if ty + 8 * step <= bottom - 14 * step then
+              if entry[2] then g.setColor(ACCENT[1], ACCENT[2], ACCENT[3], 1)
+              else g.setColor(0, 0, 0, 1) end
+              Font.draw(line, left, ty)
+              ty = ty + 10 * step
+            end
+          end
+        end
+
+        g.setColor(0, 0, 0, 1)
+        local keys = self.news.page >= #PAGES and "A:CLOSE" or "A:NEXT B:EXIT"
+        Font.draw(fitTo(Strings("%d/%d %s", self.news.page, #PAGES, keys), inner),
+          left, bottom - 12 * step)
+      end)
     end
 
     local function updateNews()
@@ -152,6 +160,7 @@ return function(mod, lib)
       end
     end
 
+    parts.drawPage = drawPage
     parts.openNews = openNews
     parts.updateNews = updateNews
     parts.drawNews = drawNews

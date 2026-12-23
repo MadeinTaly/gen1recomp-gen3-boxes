@@ -79,6 +79,7 @@ return function(mod, lib)
       elseif input:wasPressed("a") then
         if ticking then tick()
         elseif self.held then place()
+        elseif self.compare then parts.pickCompared()
         elseif self.markMode then openMarkWindowOnCursor()
         else grab() end
       elseif input:wasPressed("select") then switchMode()
@@ -95,6 +96,7 @@ return function(mod, lib)
       if self.news then updateNews()
       elseif self.paperPick then updateChooser()
       elseif self.markWindow then updateMarkWindow()
+      elseif parts.comparing() then parts.updateCompare()
       elseif self.mode == "box" and self.header then updateHeader()
       else updateGrid() end
     end

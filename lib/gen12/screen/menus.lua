@@ -219,6 +219,7 @@ return function(mod, lib)
     -- slot numbers mean nothing in another.
     local function toggleMoveMany()
       self.moveMany = not self.moveMany
+      self.compare = nil
       self.many = {}
       self.manyBox = self.moveMany and game.save.currentBox or nil
       say(self.moveMany and Strings("A:TICK START:MOVE") or Strings("MOVE MANY OFF."))
@@ -231,7 +232,8 @@ return function(mod, lib)
     -- The rest act and go back to the grid.
     local ACTS = {
       findnext = function() findNext(self.findQuery) end,
-      markmode = function() self.markMode = not self.markMode end,
+      markmode = function() self.markMode, self.compare = not self.markMode, nil end,
+      compare = parts.startCompare,
       movemany = toggleMoveMany,
       news = openNews,
     }
@@ -246,6 +248,7 @@ return function(mod, lib)
       row(Strings("WALLPAPER"), "wallpaper")
       row(Strings("MARK MODE"), "markmode")
       if settings.moveManyOn() then row(Strings("MOVE MANY"), "movemany") end
+      if settings.compareOn() then row(Strings("COMPARE"), "compare") end
       if settings.boxInfoOn() then row(Strings("BOX INFO"), "info") end
       row(Strings("WHAT'S NEW"), "news")
       row(Strings("CANCEL"), "cancel")

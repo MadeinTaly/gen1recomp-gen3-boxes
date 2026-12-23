@@ -181,12 +181,15 @@ return function(mod, lib)
         if stow() then say(Strings("PUT IT BACK.")) end
       elseif self.markMode then
         self.markMode = false
+      elseif self.compare then
+        self.compare = nil
       else
         game.stack:pop()
       end
     end
 
     parts.grab = grab
+    parts.ensureStats = ensureStats
     parts.place = place
     parts.moveTicked = moveTicked
     parts.back = back

@@ -1,6 +1,6 @@
 -- The box screen of Gen 1 and Gold: its state, and the parts that act on it
 local PARTS = { "surface", "exit", "captions", "grid", "carry", "search", "marking", "zones",
-                "overworld", "pics", "news", "chooser", "menus", "input", "draw" }
+                "overworld", "pics", "news", "compare", "chooser", "menus", "input", "draw" }
 
 return function(mod, lib)
   local Boxes = require("src.pokemon.Boxes")
@@ -29,6 +29,8 @@ return function(mod, lib)
       -- MARK MODE: A opens the marking window, B leaves the mode
       markMode = false,
       markWindow = nil,  -- { mon = ..., cursor = 1 } while the window is open
+      -- COMPARE: the Pokemon picked, two when the page is open
+      compare = nil,     -- { first, second }
       -- MOVE MANY: the ticked slots, and the one box they belong to
       manyBox = nil,
       many = {},
