@@ -3,6 +3,7 @@
 # archive (CONTRIBUTING-mods.md "What the PR must contain", 2).
 tests/gen3_box_test.lua
 tests/gen3_libs_test.lua
+tests/gen3_storage_test.lua
 tests/gen3_wallpapers_test.lua
 
 # The working plan for the next release: repo business, not something a

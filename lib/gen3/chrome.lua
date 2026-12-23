@@ -8,6 +8,7 @@ return function(mod, lib)
   local SHADOWS, SKINS = catalog.SHADOWS, catalog.SKINS
   local WALLPAPERS = catalog.WALLPAPERS
   local options = lib("gen3/options")
+  local statTable = lib("gen3/stat_table")
   local chosen, find, option = options.chosen, options.find, options.option
 
 local TINT_SHADER = [[
@@ -217,6 +218,14 @@ local TINT_SHADER = [[
     end)
     love.graphics.setScissor(sx, sy, sw, sh)
     if not ok then error(err, 0) end
+  end
+
+  -- SHOW IV/EV on the cart's own screen: over the picture, the one place in the
+  -- panel all five carts leave without text.
+  local dataPanel = PcChrome.drawLeftDataPanel
+  PcChrome.drawLeftDataPanel = function(mon, ...)
+    dataPanel(mon, ...)
+    if statTable.on() and statTable.entries(mon) then statTable.draw(mon, 8, 16, true) end
   end
 
   local drawInterfaceFrame = PcChrome.drawInterfaceFrame

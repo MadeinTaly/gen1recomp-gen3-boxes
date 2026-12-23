@@ -3,6 +3,7 @@ return function(mod, lib)
   local pc = lib("gen3/state")
   local option = lib("gen3/options").option
   local session = lib("gen3/menu").session
+  local ivevOn = lib("gen3/stat_table").on
 
   local StorageMod = require("src.core.game3.storage")
   local TILE_W, TILE_H, GAP = 160, 144, 8
@@ -77,7 +78,11 @@ return function(mod, lib)
     -- their room.
     local bs = math.min(iw / 176, math.max(2, best.s))
     local card = option("gen3_card", true) ~= false
-    local cardH = card and math.ceil(72 * bs) or 0
+    -- SHOW IV/EV goes beside the card where the screen is wide enough, so the
+    -- boxes lose nothing, and under it on a phone held upright.
+    local stats = card and ivevOn() and (iw >= 240 * bs and "beside" or "under") or nil
+    local cardW, cardU = stats == "beside" and 240 or 176, stats == "under" and 104 or 72
+    local cardH = card and math.ceil(cardU * bs) or 0
     local partyOn = pc.view and pc.view.showParty
     local partyH = partyOn and math.ceil(32 * bs) or 0
     local iy = top + (card and cardH + 6 * k or 0) + (partyOn and partyH + 6 * k or 0)
@@ -102,7 +107,8 @@ return function(mod, lib)
     if partyOn then L.party = { s = bs, x = barX, y = math.max(top, partyY) } end
     if card then
       local below = partyOn and partyY - 6 * k or L.y - 4 * k
-      L.bar = { s = bs, x = barX, y = math.max(top, below - cardH) }
+      L.bar = { s = bs, x = math.floor((w - cardW * bs) / 2), y = math.max(top, below - cardH),
+                w = cardW, h = cardU, stats = stats }
     end
     L.buttons = bottomButtons(w, h, k, kb, border)
     return L

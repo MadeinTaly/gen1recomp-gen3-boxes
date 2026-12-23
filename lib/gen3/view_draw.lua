@@ -17,6 +17,7 @@ return function(mod, lib)
   local boxes, layout = layoutLib.boxes, layoutLib.layout
   local slotCentre, tileOrigin = layoutLib.slotCentre, layoutLib.tileOrigin
   local viewLib = lib("gen3/view")
+  local statTable = lib("gen3/stat_table")
   local closeView, hidePad = viewLib.closeView, viewLib.hidePad
 
   -- the bar's contents in its own 128x36 units (pc_chrome.lua
@@ -169,15 +170,17 @@ return function(mod, lib)
     love.graphics.scale(bar.s, bar.s)
     local card = cardColours()
     love.graphics.setColor(card.line[1], card.line[2], card.line[3], 1)
-    love.graphics.rectangle("fill", 0, 0, 176, 72, 3, 3)
+    love.graphics.rectangle("fill", 0, 0, bar.w, bar.h, 3, 3)
     love.graphics.setColor(card.bg[1], card.bg[2], card.bg[3], 1)
-    love.graphics.rectangle("fill", 1, 1, 174, 70, 2, 2)
+    love.graphics.rectangle("fill", 1, 1, bar.w - 2, bar.h - 2, 2, 2)
     -- the screen: the panel's own (the skin's, or the cart's), 64x64
     local panel = PcChrome._frameImg
     if panel then
       love.graphics.setColor(1, 1, 1, 1)
       love.graphics.draw(panel, love.graphics.newQuad(8, 16, 64, 64, panel:getDimensions()), 4, 4)
     end
+    if bar.stats == "beside" then statTable.draw(mon, 172, 4, true)
+    elseif bar.stats then statTable.draw(mon, 4, 72, false) end
     if mon then pcall(drawCard, mon) end
     love.graphics.pop()
     love.graphics.setColor(1, 1, 1, 1)

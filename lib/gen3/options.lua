@@ -27,6 +27,7 @@ end
     { key = "gen3_shadow", label = "POINTER SHADOW", type = "choice", default = "soft",
       choices = choiceRows(SHADOWS) },
     { key = "gen3_card", label = "PKMN DATA CARD", type = "toggle", default = true },
+    { key = "gen3_ivev", label = "SHOW IV/EV", type = "toggle", default = true },
   })
 
   local function option(key, default)
