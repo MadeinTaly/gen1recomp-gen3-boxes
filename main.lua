@@ -6,7 +6,7 @@
 
 -- Bump when a page of WHAT'S NEW describes something a player could not do
 -- before, never on a bug fix: every player gets the panel again.
-local NEWS_VERSION = "1.26.0"
+local NEWS_VERSION = "1.28.0"
 
 local SCREEN = "Gen3Box"
 

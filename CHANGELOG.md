@@ -1,5 +1,41 @@
 # Changelog
 
+## 1.28.0-beta.1 -- see more, move more
+
+A prerelease: the test suite covers all of it, nobody has played it yet. Keep a
+copy of your save before turning on what moves Pokemon. The Update button does
+not offer it: Launcher, MODS, this mod's row, Versions.
+
+What moves Pokemon is off until you turn it on in START, MODS, Gen 3 Box,
+OPTIONS. Everything new has its own switch there.
+
+- Every game: a Pokemon in hand is no longer lost or doubled when the box screen
+  closes on its own, a save is loaded, or the game goes back to the title.
+- Ruby, Sapphire, Emerald, FireRed and LeafGreen: the game does not save while
+  ALL BOXES has a Pokemon in hand, since that save would be without it.
+- Gold: B with the last Pokemon able to fight in hand no longer boxes it.
+- FIND MARK stops on a marked Egg.
+
+On Red, Blue, Yellow and Gold, in the BOX MENU:
+
+- COMPARE (on): two Pokemon side by side, with level, types and stats.
+- BOX INFO (on): slots used, species and the lowest, average and highest level.
+- FIND, DUPLICATES (FIND DUPLICATES, on): the species you have more than once.
+- PARTY PRESETS (off): six parties to save and call back from the boxes.
+- MOVE MANY is now off by default. If you use it, turn it on in the options.
+
+On Ruby, Sapphire, Emerald, FireRed and LeafGreen:
+
+- SHOW IV/EV (on): the IVs and EVs of the Pokemon under the cursor.
+- BOX TOOLS in the box menu, once one of these is on:
+  - MOVE MANY (off): in ALL BOXES, tick Pokemon in any box and move them all to
+    another. Needs FULL SCREEN.
+  - PARTY PRESETS (off): as above.
+  - LIVING DEX (off): every boxed Pokemon on the slot of its National number, the
+    missing ones left empty. Asks first, and has UNDO.
+- All of these move everybody or nobody: no room, one missing or a MAIL in the
+  way, and the boxes stay as they were.
+
 ## 1.27.10 -- nothing lost in hand
 
 - Gold: the last Pokemon that can still fight can no longer be put in a box

@@ -9,8 +9,35 @@ return function(mod, lib)
   --
   -- Separate version and "seen" key from the Gen 1/2 panel. Bump NEWS3_VERSION
   -- when a page here changes, not on every release.
-  local NEWS3_VERSION = "1.27.5"
+  local NEWS3_VERSION = "1.28.0"
   local NEWS3 = {
+    { title = "IV AND EV", lines = {
+      "The POKéMON under the cursor",
+      "shows its IVs and EVs: by its",
+      "data in ALL BOXES, over its",
+      "picture on the small screen.",
+      "It is on; SHOW IV/EV in the",
+      "OPTIONS turns it off." } },
+    { title = "BOX TOOLS", lines = {
+      "Three tools that are off:",
+      "MOVE MANY, PARTY PRESETS and",
+      "LIVING DEX. Turn them on in",
+      "START > MODS > Gen 3 Box >",
+      "OPTIONS, then open a box's",
+      "menu: BOX TOOLS." } },
+    { title = "MOVE MANY", lines = {
+      "In ALL BOXES, A or a tap",
+      "ticks POKéMON in any box.",
+      "START, or a tap on a box's",
+      "name, moves them all there.",
+      "B ends it." } },
+    { title = "PRESETS AND LIVING DEX", lines = {
+      "PARTY PRESETS keeps six",
+      "parties to call back.",
+      "LIVING DEX puts every box in",
+      "National order and leaves the",
+      "missing ones empty. It asks",
+      "first, and has UNDO." } },
     { title = "ALL BOXES", lines = {
       "The PC opens on every box",
       "at once (FULL SCREEN).",

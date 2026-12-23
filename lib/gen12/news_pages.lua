@@ -45,6 +45,36 @@ return function()
       },
     },
     {
+      title = "NEW, AND ON",
+      lines = {
+        { "UP to the box" },
+        { "name, then A:" },
+        { "" },
+        { "COMPARE", true },
+        { "two side by side" },
+        { "BOX INFO", true },
+        { "slots and levels" },
+        { "FIND DUPLICATES", true },
+        { "the ones you" },
+        { "have twice" },
+      },
+    },
+    {
+      title = "NEW, AND OFF",
+      lines = {
+        { "PARTY PRESETS", true },
+        { "keeps six teams" },
+        { "to call back." },
+        { "MOVE MANY", true },
+        { "is off now too." },
+        { "" },
+        { "Turn them on in" },
+        { "START - MODS -", true },
+        { "GEN 3 BOX -", true },
+        { "OPTIONS", true },
+      },
+    },
+    {
       title = "TOUCH",
       lines = {
         { "Play it with", true },

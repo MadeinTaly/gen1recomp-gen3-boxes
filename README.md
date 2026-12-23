@@ -16,13 +16,6 @@ and **ALL BOXES** — every box on one screen, laid out for a phone held upright
 or a desktop. Every one of them can be turned off, as on Gen 1 and 2. See
 **On Ruby, Sapphire and Emerald** below.
 
-On **Ruby, Sapphire and Emerald** the game already has that screen, so the mod
-keeps it and adds to it instead: eighteen more wallpapers in themes, skins and
-pointers for the box screen, touch and the mouse wheel, and **ALL BOXES** —
-every box on one screen, laid out for a phone held upright or a desktop, with
-Pokémon carried between them by tap. See **On Ruby, Sapphire and Emerald**
-below.
-
 ## Install
 
 Download `gen3_box-<version>.zip` from
@@ -70,7 +63,8 @@ the BOX MENU — is the same screen doing the same thing.
 ![The eighteen Gen 3 wallpapers, and pointers](docs/gen3-wallpapers.png)
 
 Since 1.27.0. Verified in game on Emerald and LeafGreen; Ruby, Sapphire and
-FireRed are untested.
+FireRed are untested. What 1.28.0-beta.1 adds (SHOW IV/EV and BOX TOOLS) has not
+been tried in game on any of the five.
 
 Gen 3 already has a box screen of its own, so there the mod replaces nothing:
 the cart's PC stays exactly as it is and gains, from **START → MODS → Gen 3
@@ -93,7 +87,6 @@ Box → OPTIONS** or from the box menu (A on the box name):
 | `PARTY PRESETS` | **off** by default: PARTY PRESETS in BOX TOOLS, as on Gen 1 and 2 (see **PARTY PRESETS**) |
 | `LIVING DEX` | **off** by default: LIVING DEX in BOX TOOLS (see **LIVING DEX**) |
 | touch | a tap is the cart's own A on what was tapped; a drag scrolls what the keys scroll: the box, ALL BOXES' pages, the box menu, SKIN, POINTER and the wallpaper lists; the wheel changes box |
-| WHAT'S NEW | Gen 3's own: once per version on the first PC open, and from WHAT'S NEW in the box menu |
 | WHAT'S NEW | Gen 3's own: once per version on the first PC open, and from WHAT'S NEW in the box menu |
 
 There is no hook for any of this on Gen 3, so the mod patches the box screen

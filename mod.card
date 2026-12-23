@@ -25,6 +25,7 @@ return {
       "COMPARE: two Pokemon side by side, with level, types and stats",
       "BOX INFO: slots used, distinct species and the lowest, average and highest level of a box",
       "PARTY PRESETS (off by default): save up to six parties and call one back from the boxes, whole or not at all",
+      "SHOW IV/EV (on by default, Gen 3 only): the IVs, EVs and EV total of the Pokemon under the cursor",
       "LIVING DEX (off by default, Gen 3 only): every boxed Pokemon on the slot of its National number, the missing ones left empty, with UNDO",
       "MOVE MANY (off by default): tick several Pokemon in a box and move them together, all or none",
       "MARKS: Gen 3's circle, square, triangle and heart, stored on the Pokemon and drawn in the corner of its cell; MARK MODE is how they are set",

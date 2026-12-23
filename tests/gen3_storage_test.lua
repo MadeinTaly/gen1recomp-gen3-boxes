@@ -23,6 +23,7 @@ local function load(cart, options)
   PcChrome.drawWallpaper, PcChrome.textColors = function() end, function() return {}, {}, {} end
   PcChrome._game = cart
   require("src.ui.game3.box_storage_ui").draw = function() end
+  require("src.ui.game3.box_storage_ui").show = function() end
   local real, realGet = SaveData.loadOptions, GameVersion.get
   SaveData.loadOptions = function(fs)
     local o = real(fs); o.mods = o.mods or {}; o.mods.gen3_box = true
@@ -483,6 +484,33 @@ for _, cart in ipairs(CARTS) do
     Pokemon.national = national
     run.release()
   end
+end
+
+-- ------- WHAT'S NEW: once for who updates, every line inside the frame
+for _, cart in ipairs(CARTS) do
+  local run = load(cart)
+  local printed, widest, deepest = {}, 0, 0
+  BoxStorageUI.show()
+  Window.cursorPx = function() end
+  Window.printPx = function(text, _, y)
+    printed[#printed + 1] = text
+    local n = 0
+    for _ in text:gmatch("[^\128-\191]") do n = n + 1 end
+    if y > 34 and y < 136 then widest, deepest = math.max(widest, n), math.max(deepest, y) end
+  end
+  for _ = 1, 30 do BoxStorageUI.draw(); press("a") end
+  local text = table.concat(printed, " ")
+  for _, name in ipairs({ "SHOW IV/EV", "BOX TOOLS", "MOVE MANY", "PARTY PRESETS", "LIVING DEX", "OPTIONS" }) do
+    T.check(text:find(name, 1, true), cart .. ": WHAT'S NEW names " .. name)
+  end
+  for _, name in ipairs({ "COMPARE", "BOX INFO", "DUPLICATES" }) do
+    T.check(not text:find(name, 1, true), cart .. ": and not " .. name .. ", which is not on this game")
+  end
+  T.check(widest <= 29 and deepest <= 34 + 6 * 14, cart .. ": every line fits: " .. widest .. ", " .. deepest)
+  printed = {}
+  BoxStorageUI.show(); BoxStorageUI.draw()
+  T.check(not table.concat(printed, " "):find("WHAT'S NEW 1", 1, true), cart .. ": read once, it does not come back")
+  run.release()
 end
 
 T.finish("gen3_storage")
