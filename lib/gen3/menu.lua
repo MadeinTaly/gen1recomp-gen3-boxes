@@ -17,6 +17,7 @@ return function(mod, lib)
   local option = options.option
   local se = lib("gen3/sound").se
   local chrome = lib("gen3/chrome")
+  local tools = lib("gen3/tools")
   local apply, extraWallpapers = chrome.apply, chrome.extraWallpapers
 
   -- ------- the lists that replace the cart's box menu and wallpaper picker
@@ -83,14 +84,31 @@ return function(mod, lib)
     if on("moveMany") and option("fullscreen", true) ~= false then
       out[#out + 1] = { name = "MOVE MANY", run = function() pc.startMany() end }
     end
+    if on("presets") then out[#out + 1] = { name = "PARTY PRESETS", list = "presets" } end
     return out
   end
   local TOOL_LISTS = {
     tools = toolEntries,
+    presets = function()
+      local out = {}
+      for slot = 1, tools.presets.SLOTS do
+        local preset = tools.presets.get(slot)
+        out[slot] = { slot = slot, name = slot .. " " .. (preset and preset.name or "SAVE PARTY") }
+        if preset then out[slot].list = "preset"
+        else out[slot].run = function() return tools.savePreset(session(), slot) end end
+      end
+      return out
+    end,
+    preset = function()
+      local slot = pc.preset
+      return { { name = "RECALL", run = function() return tools.recall(session(), slot) end },
+               { name = "SAVE OVER IT", run = function() return tools.savePreset(session(), slot) end },
+               { name = "DELETE", run = function() tools.presets.keep(slot, nil); return "DELETED." end } }
+    end,
     message = function() return { { name = "OK", run = function() end } } end,
   }
-  local TOOL_TITLES = { tools = "Box tools." }
-  local TOOL_PARENT = { tools = "menu" }
+  local TOOL_TITLES = { tools = "Box tools.", presets = "Party presets.", preset = "This preset." }
+  local TOOL_PARENT = { tools = "menu", presets = "tools", preset = "presets" }
 
   -- the cart's box menu rows (box_storage_ui.lua box_actions / menu_text),
   -- with ours before CANCEL
@@ -220,6 +238,7 @@ return function(mod, lib)
   -- A on any other list
   local function pickRow(row)
     if row.list then
+      pc.preset = row.slot
       open(row.list); se("SE_SELECT")
       return
     elseif row.run then

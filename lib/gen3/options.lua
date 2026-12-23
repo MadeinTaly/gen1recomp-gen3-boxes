@@ -31,6 +31,7 @@ end
     -- What moves Pokemon ships off. MOVE MANY ticks them in ALL BOXES.
     { key = "moveMany", label = "MOVE MANY", type = "toggle", default = false,
       visible_if = { key = "fullscreen", equals = true } },
+    { key = "presets", label = "PARTY PRESETS", type = "toggle", default = false },
   })
 
   local function option(key, default)

@@ -257,7 +257,7 @@ end
 
 for _, cart in ipairs(CARTS) do
   -- each row: at the default, on, off
-  for key, label in pairs({ moveMany = "MOVE MANY" }) do
+  for key, label in pairs({ moveMany = "MOVE MANY", presets = "PARTY PRESETS" }) do
     for _, value in ipairs({ "default", true, false }) do
       local options = {}
       if value ~= "default" then options[key] = value end
@@ -320,6 +320,97 @@ for _, cart in ipairs(CARTS) do
     BoxStorageUI.mode = "box_menu"
     local _, _, rows = popup()
     T.check(not rows:find("BOX TOOLS", 1, true), cart .. ": without ALL BOXES there is nowhere to tick")
+    run.release()
+  end
+
+  -- ------- PARTY PRESETS
+  do
+    local run, session, storage = load(cart, { presets = true })
+    local a, b, c = mons(1, 10)[1], mons(1, 11)[1], mons(1, 12)[1]
+    a.nickname, b.nickname, c.nickname = "A", "B", "C"
+    local others, boxes = mons(3, 100), storage.boxes
+    others[2].nickname = "101"
+    session.party = { a, b, c }
+    boxes[1].mons = { [3] = others[1], [9] = others[2], [12] = others[3] }
+    local all = census(session)
+    local function team()
+      local out = {}
+      for i, m in ipairs(session.party) do out[i] = m.nickname or m.species end
+      return table.concat(out, ",")
+    end
+    local function same(what)
+      local now, whole = census(session)
+      T.check(now == all and whole, cart .. ": " .. what .. ": nobody lost or doubled")
+    end
+    T.check(tools("PARTY PRESETS", "1 SAVE PARTY"), cart .. ": save a party")
+    T.eq(answer(), "PRESET 1 SAVED.", cart .. ": saved")
+    T.eq(BoxStorageUI.mode, "browse", cart .. ": and the menus are closed")
+    -- broken up, evolved, moved; and through the game's own save
+    boxes[1].mons[3], boxes[9].mons[30], boxes[1].mons[20] = a, b, nil
+    session.party = { others[1], c }
+    a.species, a.level = 13, 40
+    session.storage = Storage.deserialize(Storage.serialize(storage))
+    storage, boxes = session.storage, session.storage.boxes
+    T.check(tools("PARTY PRESETS", "1 A", "RECALL"), cart .. ": RECALL")
+    T.eq(answer(), "PRESET 1 IS HERE.", cart .. ": it says so")
+    T.eq(team(), "A,B,C", cart .. ": the party in its order")
+    T.eq(boxes[1].mons[3] or boxes[9].mons[30], others[1], cart .. ": who left has the slot of who came")
+    same("RECALL")
+    -- one missing
+    boxes[4].mons[1], session.party = nil, { a, c }
+    tools("PARTY PRESETS", "1 A", "RECALL")
+    T.eq(answer(), "1 NOT FOUND.", cart .. ": one missing")
+    T.eq(team(), "A,C", cart .. ": and nobody moves")
+    -- a MAIL carrier cannot be boxed
+    local Mail = require("src.core.game3.mail")
+    local isMail = Mail.isMailItem
+    Mail.isMailItem = function(item) return item == 999 end
+    boxes[4].mons = { [7] = a, [8] = b, [9] = c }
+    session.party = { others[2] }
+    boxes[1].mons[9], others[2].heldItem = nil, 999
+    all = census(session)
+    tools("PARTY PRESETS", "1 A", "RECALL")
+    T.eq(answer(), "REMOVE THE MAIL.", cart .. ": MAIL stays with the party")
+    T.eq(#session.party, 1, cart .. ": and nobody moves")
+    others[2].heldItem = nil
+    Mail.isMailItem = isMail
+    -- eggs and fainted ones only
+    a.hp, b.hp, c.isEgg = 0, 0, true
+    tools("PARTY PRESETS", "1 A", "RECALL")
+    T.eq(answer(), "NONE CAN FIGHT.", cart .. ": a party that cannot fight is refused")
+    T.eq(#session.party, 1, cart .. ": and the party is not emptied")
+    a.hp, b.hp, c.isEgg = 20, 20, nil
+    -- one in the cart's own hand
+    BoxStorageUI.holdingMon = {}
+    tools("PARTY PRESETS", "1 A", "RECALL")
+    T.eq(answer(), "PUT IT DOWN FIRST.", cart .. ": nothing with a POKeMON in hand")
+    BoxStorageUI.holdingMon = nil
+    -- out half way
+    tools("PARTY PRESETS", "1 A")
+    for _ = 1, 4 do press("b") end
+    T.eq(BoxStorageUI.mode, "browse", cart .. ": B goes back out")
+    same("cancelled")
+    -- every box full: one for three fits, three for one does not
+    tools("PARTY PRESETS", "2 SAVE PARTY"); answer()
+    for i = 1, 14 do for slot = 1, 30 do
+      boxes[i].mons[slot] = boxes[i].mons[slot] or { species = 1, level = 1, hp = 1, moves = {} }
+    end end
+    all = census(session)
+    tools("PARTY PRESETS", "1 A", "RECALL"); answer()
+    T.eq(team(), "A,B,C", cart .. ": three for one out of full boxes")
+    same("out of full boxes")
+    local holes = 0
+    for i = 1, 14 do for slot = 1, 30 do
+      if not boxes[i].mons[slot] then
+        holes = holes + 1
+        boxes[i].mons[slot] = { species = 1, level = 1, hp = 1, moves = {} }
+      end
+    end end
+    T.eq(holes, 2, cart .. ": leaving two gaps")
+    all = census(session)
+    tools("PARTY PRESETS", "2 101", "RECALL")
+    T.eq(team(), "A,B,C", cart .. ": one for three with every box full: nobody moves")
+    same("no room")
     run.release()
   end
 end

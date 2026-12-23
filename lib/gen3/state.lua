@@ -4,13 +4,14 @@
 return function()
   return {
     list = nil,      -- "menu" | "theme" | "wallpaper" | "skin" | "pointer"
-                     -- | "tools" | "message"
+                     -- | "tools" | "presets" | "preset" | "message"
     cursor = nil,    -- the row of that list
     before = nil,    -- the skin or pointer to put back on B
     wpBefore = nil,  -- the box's wallpaper to put back on B
     quiet = nil,     -- a preview change: no fade, nothing for the cart to animate
     theme = nil,     -- the theme whose wallpapers are listed
 
+    preset = nil,    -- the preset whose list is open
     message = nil,   -- what a box tool answered
 
     view = nil,      -- ALL BOXES: { page, box, slot, hand = { mon, origin }, ... }
