@@ -6,6 +6,7 @@ tests/gen3_box_test.lua
 tests/gen3_libs_test.lua
 tests/gen3_storage_test.lua
 tests/gen3_wallpapers_test.lua
+tests/random_play_test.lua
 
 # The working plan for the next release: repo business, not something a
 # player downloads inside the mod.
