@@ -1,5 +1,7 @@
 # gen1recomp-gen3-boxes
 
+![Gen 3 Boxes title card with six of the wallpapers the mod draws: forest, 90s, sakura, castle, space and snow](docs/cover.png)
+
 A Gen 3-style Pokémon storage screen for
 [Gen1Recomp](https://github.com/bryanthaboi/gen1recomp): a grid you can see,
 and a cursor that picks a Pokémon up and puts it down.

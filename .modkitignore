@@ -11,4 +11,5 @@ tests/gen3_wallpapers_test.lua
 # player downloads inside the mod.
 PLAN.md
 # README pictures, not part of the mod.
-docs/
+docs/cover.png
+docs/gen3-wallpapers.png
