@@ -119,7 +119,21 @@ return function(mod, lib)
     end
     local function slotOf(boxNum, idx) return (boxNum - 1) * Boxes.CAPACITY + idx end
 
-    local function matchesQuery(mon, query)
+    -- Eggs are left out: a count that includes one gives its species away (#8).
+    local function speciesCounts(boxes)
+      local counts = {}
+      for boxNum = 1, Boxes.COUNT do
+        for idx = 1, Boxes.CAPACITY do
+          local mon = boxes[boxNum][idx]
+          if mon and mon.species and not mon.isEgg then
+            counts[mon.species] = (counts[mon.species] or 0) + 1
+          end
+        end
+      end
+      return counts
+    end
+
+    local function matchesQuery(mon, query, counts)
       -- By its species an egg must not match (#8); by name it still does.
       if mon.isEgg and query.kind ~= "mark" then
         if query.kind ~= "species" then return false end
@@ -143,6 +157,8 @@ return function(mod, lib)
         return false
       elseif query.kind == "mark" then
         return getMark(mon, query.value)
+      elseif query.kind == "duplicate" then
+        return (counts[mon.species] or 0) > 1
       end
       return false
     end
@@ -152,12 +168,13 @@ return function(mod, lib)
       local boxes = Boxes.ensure(game.save)
       local total = Boxes.COUNT * Boxes.CAPACITY
       local start = slotOf(game.save.currentBox, index())
+      local counts = query.kind == "duplicate" and speciesCounts(boxes)
       self.header = false
       for step = 1, total do
         local g = ((start - 1 + step) % total) + 1
         local boxNum, idx = slotAt(g)
         local mon = boxes[boxNum][idx]
-        if mon and matchesQuery(mon, query) then
+        if mon and matchesQuery(mon, query, counts) then
           focusBox(boxNum)
           self.col = (idx - 1) % COLS
           self.row = math.floor((idx - 1) / COLS)

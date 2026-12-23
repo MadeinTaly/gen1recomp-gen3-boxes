@@ -108,7 +108,12 @@ return function(mod, lib)
         { label = Strings("SPECIES"), value = "species" },
         { label = Strings("TYPE"), value = "type" },
         { label = Strings("MARK"), value = "mark" },
+        { label = Strings("DUPLICATES"), value = "duplicate" },
       }, function(item, menu)
+        if item.value == "duplicate" then
+          runFind({ kind = "duplicate" }, { menu, boxMenu })
+          return
+        end
         local open = { species = openFindSpecies, type = openFindType, mark = openFindMark }
         open[item.value](menu, boxMenu)
       end)

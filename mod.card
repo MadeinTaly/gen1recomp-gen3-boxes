@@ -19,7 +19,7 @@ return {
       "walking off the left or right edge of a box steps to the next one; B is back from anywhere and only back",
       "SELECT crosses to the party and back, which is how a mon is deposited or withdrawn",
       "a HEADER ROW: UP out of the top row lands on the box title, where A opens the BOX MENU and LEFT/RIGHT change box",
-      "FIND: search every box from the cursor forward by species substring, by type or by mark, wrapping back to where it started; START on the header is FIND NEXT",
+      "FIND: search every box from the cursor forward by species substring, by type, by mark or for DUPLICATES, wrapping back to where it started; START on the header is FIND NEXT",
       "JUMP TO BOX: the twelve boxes with their names and how full each one is, without the vanilla PC's save prompt",
       "SORT: BY DEX, BY LEVEL (strongest first), BY NAME or BY TYPE, stable, in place, and UNDO for the last one while the screen is open",
       "MARKS: Gen 3's circle, square, triangle and heart, stored on the Pokemon and drawn in the corner of its cell; MARK MODE is how they are set",

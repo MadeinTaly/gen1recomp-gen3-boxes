@@ -1446,6 +1446,43 @@ do
     T.eq(game.save.currentBox, 4, "MARK finds the Pokemon carrying that mark")
   end
 
+  -- DUPLICATES: every Pokemon of a species the boxes hold twice, an egg
+  -- neither found nor counted, and the boxes left as they were
+  do
+    local game = fakeGame({ mon("FIXMON_A", 5) })
+    game.save.boxes[2][1] = mon("FIXMON_B", 5)
+    game.save.boxes[2][2] = { species = "FIXMON_B", level = 5, isEgg = true }
+    game.save.boxes[3][1] = mon("FIXMON_C", 5)
+    game.save.boxes[5][2] = mon("FIXMON_C", 9)
+    game.save.boxes[6][1] = { species = "FIXMON_C", level = 5, isEgg = true }
+    local function contents()
+      local out = {}
+      for i, box in ipairs(game.save.boxes) do out[i] = ids(box) end
+      return table.concat(out, "|")
+    end
+    local before = contents()
+    local screen = factory.new(game)
+    choose(openFind(game, screen), game, "DUPLICATES")
+    T.eq(game.save.currentBox, 3, "DUPLICATES skips a lone species, even with an egg of it")
+    T.check(game.stack:top() == nil, "and closes the menus")
+    local function findNext()
+      game.press("up"); screen:update()
+      game.press("start"); screen:update()
+    end
+    findNext()
+    T.eq(game.save.currentBox, 5, "FIND NEXT walks to the other one")
+    T.eq(screen.col, 1, "at its own cell")
+    findNext()
+    T.eq(game.save.currentBox, 3, "and wraps past the egg")
+    T.eq(contents(), before, "without moving a Pokemon")
+
+    -- counted afresh each time: one of the pair gone, no duplicate is left
+    game.save.boxes[5][2] = nil
+    findNext()
+    T.eq(game.save.currentBox, 3, "a species no longer held twice is not found")
+    T.check(tostring(screen.notice):find("NOT FOUND", 1, true) ~= nil, "and the footer says so")
+  end
+
   -- FIND NEXT: a box-menu row present only while a search is active, and
   -- START on the header -- walking to the second match, then wrapping back
   -- to the first

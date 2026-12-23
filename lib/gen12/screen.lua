@@ -25,7 +25,7 @@ return function(mod, lib)
       -- SORT's one-deep undo, kept while this screen is open
       sortUndo = nil,    -- { boxNum = ..., mons = { ... } }
       -- FIND's last query, re-run by FIND NEXT
-      findQuery = nil,   -- { kind = "species"|"type"|"mark", value = ... }
+      findQuery = nil,   -- { kind = "species"|"type"|"mark"|"duplicate", value = ... }
       -- MARK MODE: A opens the marking window, B leaves the mode
       markMode = false,
       markWindow = nil,  -- { mon = ..., cursor = 1 } while the window is open

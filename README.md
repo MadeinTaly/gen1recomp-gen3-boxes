@@ -223,6 +223,8 @@ started. Open the BOX MENU and choose FIND, then pick a search kind:
   in the data each time, so a mod that adds species does not need to be named
   here.
 - **MARK** — pick from the four marks: CIRCLE, SQUARE, TRIANGLE, HEART.
+- **DUPLICATES** — every Pokémon whose species the boxes hold more than once.
+  Eggs are neither found nor counted.
 
 A hit lands the cursor on that Pokémon and reports its name in the footer. A
 miss says so and moves nothing. The search is remembered: with a search active,
