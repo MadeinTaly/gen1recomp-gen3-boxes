@@ -4,13 +4,17 @@
 return function()
   return {
     list = nil,      -- "menu" | "theme" | "wallpaper" | "skin" | "pointer"
+                     -- | "tools" | "message"
     cursor = nil,    -- the row of that list
     before = nil,    -- the skin or pointer to put back on B
     wpBefore = nil,  -- the box's wallpaper to put back on B
     quiet = nil,     -- a preview change: no fade, nothing for the cart to animate
     theme = nil,     -- the theme whose wallpapers are listed
 
+    message = nil,   -- what a box tool answered
+
     view = nil,      -- ALL BOXES: { page, box, slot, hand = { mon, origin }, ... }
+                     -- many = { [box * 100 + slot] = true } while MOVE MANY is on
     resume = nil,    -- the view, set aside while one box's menu is open
     autoView = nil,  -- FULL SCREEN: open ALL BOXES as soon as the PC is ready
     game = nil,      -- the live game, as render.hud last saw it

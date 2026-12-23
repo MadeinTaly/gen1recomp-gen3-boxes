@@ -22,6 +22,7 @@ local function load(cart, options)
   PcChrome.drawLeftDataPanel = function() panelDrawn = panelDrawn + 1 end
   PcChrome.drawWallpaper, PcChrome.textColors = function() end, function() return {}, {}, {} end
   PcChrome._game = cart
+  require("src.ui.game3.box_storage_ui").draw = function() end
   local real, realGet = SaveData.loadOptions, GameVersion.get
   SaveData.loadOptions = function(fs)
     local o = real(fs); o.mods = o.mods or {}; o.mods.gen3_box = true
@@ -180,6 +181,147 @@ do
     Runtime.call("render.hud", function() end, {}, { width = 1280, height = 960 })
   end)), "", "PKMN DATA CARD off: no table on ALL BOXES either")
   run.release()
+end
+
+-- ------- BOX TOOLS, driven by what the popup says
+local Window = require("src.ui.game3.window")
+local Pokemon = require("src.core.game3.pokemon")
+Window.stdFrame = function() end
+local function popup()
+  local lines, cursor, title = {}, nil, nil
+  Window.cursorPx = function(_, y) cursor = y end
+  Window.printPx = function(text, _, y, opts)
+    if opts and opts.small then title = text else lines[#lines + 1] = { text = text, y = y } end
+  end
+  BoxStorageUI.draw()
+  local at, all = nil, {}
+  for i, line in ipairs(lines) do
+    all[i] = line.text
+    if line.y == cursor then at = line.text end
+  end
+  return at, title, table.concat(all, "|"), lines
+end
+-- down to the row and A; false, and out with B, when the list has no such row
+local function pick(...)
+  for _, label in ipairs({ ... }) do
+    local seen = {}
+    while popup() ~= label do
+      local at = popup()
+      if seen[at] or at == nil then press("b"); return false end
+      seen[at] = true
+      press("down")
+    end
+    press("a")
+  end
+  return true
+end
+local function tools(...)
+  BoxStorageUI.mode = "box_menu"
+  return pick("BOX TOOLS", ...)
+end
+local function answer()
+  local _, title = popup()
+  press("a")
+  BoxStorageUI.draw()
+  return title
+end
+local function mons(n, from)
+  local out = {}
+  for i = 1, n do out[i] = { species = (from or 1) + i - 1, level = i, hp = 20, maxHp = 20, moves = {} } end
+  return out
+end
+local function census(session)
+  local seen, list, whole = {}, {}, #session.party <= 6
+  local function count(m)
+    if seen[m] then whole = false end
+    seen[m], list[#list + 1] = true, tostring(m)
+  end
+  for i, m in pairs(session.party) do
+    if i > #session.party then whole = false end
+    count(m)
+  end
+  for _, box in ipairs(session.storage.boxes) do
+    for slot, m in pairs(box.mons) do
+      if slot < 1 or slot > 30 then whole = false end
+      count(m)
+    end
+  end
+  table.sort(list)
+  return table.concat(list, ","), whole
+end
+local function numbersIn(box)
+  local out = {}
+  for slot = 1, 30 do if box.mons[slot] then out[#out + 1] = slot .. ":" .. box.mons[slot].species end end
+  return table.concat(out, " ")
+end
+
+for _, cart in ipairs(CARTS) do
+  -- each row: at the default, on, off
+  for key, label in pairs({ moveMany = "MOVE MANY" }) do
+    for _, value in ipairs({ "default", true, false }) do
+      local options = {}
+      if value ~= "default" then options[key] = value end
+      local run = load(cart, options)
+      T.eq(defaultOf(run, key), false, cart .. ": " .. label .. " ships off")
+      BoxStorageUI.mode = "box_menu"
+      local _, _, rows, lines = popup()
+      T.eq(rows:find("BOX TOOLS", 1, true) ~= nil, value == true,
+        cart .. ": " .. label .. " " .. tostring(value) .. ": BOX TOOLS in the box menu")
+      T.check(lines[#lines].y + 14 <= 160, cart .. ": every row of the box menu is on screen")
+      if value == true then
+        press("down"); press("up")
+        pick("BOX TOOLS")
+        local _, _, list = popup()
+        T.eq(list, label, cart .. ": and it holds " .. label .. " alone")
+      end
+      run.release()
+    end
+  end
+
+  -- ------- MOVE MANY
+  do
+    local run, session, storage = load(cart, { moveMany = true })
+    session.party = mons(1, 200)
+    local boxes, team = storage.boxes, mons(5)
+    boxes[1].mons = { [1] = team[1], [2] = team[2], [4] = team[3], [30] = team[4] }
+    boxes[2].mons = { [2] = team[5] }
+    local all = census(session)
+    local function same(what)
+      local now, whole = census(session)
+      T.check(now == all and whole, cart .. ": " .. what .. ": nobody lost or doubled")
+    end
+    T.check(tools("MOVE MANY"), cart .. ": MOVE MANY from the box menu")
+    press("a"); press("right"); press("right"); press("a")  -- slot 1, then the empty 3
+    press("right"); press("a")                                -- slot 4
+    T.eq(numbersIn(boxes[1]), "1:1 2:2 4:3 30:4", cart .. ": ticking moves nobody")
+    press("start")
+    T.eq(numbersIn(boxes[1]), "1:1 2:2 4:3 30:4", cart .. ": START on their own box moves nobody")
+    for _ = 1, 3 do press("right") end                       -- into box 2
+    press("start")
+    T.eq(numbersIn(boxes[1]), "2:2 30:4", cart .. ": the ticked ones leave, the others keep their slots")
+    T.eq(numbersIn(boxes[2]), "1:1 2:5 3:3", cart .. ": into the free slots, over nobody")
+    same("MOVE MANY")
+    -- no room for all: 28 there, three ticked here
+    boxes[3].mons = mons(28, 50)
+    all = census(session)
+    press("a"); press("right"); press("a"); press("right"); press("a")
+    for _ = 1, 4 do press("right") end                       -- box 3
+    press("start")
+    T.eq(numbersIn(boxes[2]), "1:1 2:5 3:3", cart .. ": no room for all, nobody moves")
+    T.eq(Storage.countBoxMons(storage, 3), 28, cart .. ": nor arrives")
+    same("a full box")
+    -- B ends the mode, not the view; A picks up again
+    press("b"); press("a")
+    T.eq(Storage.countBoxMons(storage, 3), 27, cart .. ": after B, A is PICK UP again")
+    press("b")
+    same("cancelled")
+    run.release()
+    run = load(cart, { moveMany = true, fullscreen = false })
+    BoxStorageUI.mode = "box_menu"
+    local _, _, rows = popup()
+    T.check(not rows:find("BOX TOOLS", 1, true), cart .. ": without ALL BOXES there is nowhere to tick")
+    run.release()
+  end
 end
 
 T.finish("gen3_storage")

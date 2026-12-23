@@ -28,6 +28,9 @@ end
       choices = choiceRows(SHADOWS) },
     { key = "gen3_card", label = "PKMN DATA CARD", type = "toggle", default = true },
     { key = "gen3_ivev", label = "SHOW IV/EV", type = "toggle", default = true },
+    -- What moves Pokemon ships off. MOVE MANY ticks them in ALL BOXES.
+    { key = "moveMany", label = "MOVE MANY", type = "toggle", default = false,
+      visible_if = { key = "fullscreen", equals = true } },
   })
 
   local function option(key, default)

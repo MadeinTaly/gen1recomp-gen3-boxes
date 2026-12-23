@@ -52,7 +52,7 @@ return function(mod, lib)
   local function tapList(x, y)
     local entries = listFor(pc.list)
     if pc.list == "menu" then
-      local i = math.floor((y - 24) / 16) + 1
+      local i = math.floor((y - 24) / menuLib.menuPitch(#entries)) + 1
       if x >= 40 and x < 136 and i >= 1 and i <= #entries then pc.cursor = i; press("a") else press("b") end
       return
     end
@@ -136,7 +136,7 @@ return function(mod, lib)
     if math.abs(f.x - f.x0) > SLOP or math.abs(f.y - f.y0) > SLOP then f.moved = true end
     local alone = not pinch and count() == 1
     -- one finger leaving a Pokemon picks it up and carries it
-    if f.moved and alone and not f.drag and not f.tried and not pc.view.hand
+    if f.moved and alone and not f.drag and not f.tried and not pc.view.hand and not pc.view.many
         and f.start and (f.start.kind == "box" or f.start.kind == "party") then
       f.tried = true
       aim(f.start); act()

@@ -76,6 +76,22 @@ return function(mod, lib)
     return out
   end
 
+  -- ------- BOX TOOLS: `list` opens another list, `run` acts and may answer
+  local function on(key) return option(key, false) == true end
+  local function toolEntries()
+    local out = {}
+    if on("moveMany") and option("fullscreen", true) ~= false then
+      out[#out + 1] = { name = "MOVE MANY", run = function() pc.startMany() end }
+    end
+    return out
+  end
+  local TOOL_LISTS = {
+    tools = toolEntries,
+    message = function() return { { name = "OK", run = function() end } } end,
+  }
+  local TOOL_TITLES = { tools = "Box tools." }
+  local TOOL_PARENT = { tools = "menu" }
+
   -- the cart's box menu rows (box_storage_ui.lua box_actions / menu_text),
   -- with ours before CANCEL
   local MENU_TEXT = { CANCEL = 0, ["SWITCH BOX"] = 9, WALLPAPER = 10 }
@@ -86,6 +102,7 @@ return function(mod, lib)
     for i, act in ipairs(acts) do
       if act == "CANCEL" then
         if option("fullscreen", true) ~= false then out[#out + 1] = { ours = "all", name = "ALL BOXES" } end
+        if #toolEntries() > 0 then out[#out + 1] = { ours = "tools", name = "BOX TOOLS" } end
         out[#out + 1] = { ours = "news", name = "WHAT'S NEW" }
         out[#out + 1] = { ours = "skin", name = "SKIN" }
         out[#out + 1] = { ours = "pointer", name = "POINTER" }
@@ -106,6 +123,7 @@ return function(mod, lib)
 
   local function listFor(kind)
     if kind == "menu" then return boxMenuEntries() end
+    if TOOL_LISTS[kind] then return TOOL_LISTS[kind]() end
     if kind == "theme" then return themeEntries() end
     if kind == "wallpaper" then return wallpaperEntries() end
     if kind == "skin" then return SKINS end
@@ -164,7 +182,8 @@ return function(mod, lib)
     if not BoxStorageUI.open then pc.list = nil; return false end
     local mode = BoxStorageUI.mode
     if mode == "box_menu" then
-      if pc.list ~= "menu" and pc.list ~= "skin" and pc.list ~= "pointer" then open("menu") end
+      if pc.list ~= "menu" and pc.list ~= "skin" and pc.list ~= "pointer"
+          and not TOOL_LISTS[pc.list] then open("menu") end
       return true
     end
     if mode == "pick_wallpaper" or mode == "pick_wallpaper_group" then
@@ -200,6 +219,17 @@ return function(mod, lib)
 
   -- A on any other list
   local function pickRow(row)
+    if row.list then
+      open(row.list); se("SE_SELECT")
+      return
+    elseif row.run then
+      if pc.list == "message" or not BoxStorageUI.holdingMon then pc.message = row.run()
+      else pc.message = "PUT IT DOWN FIRST." end
+      -- storage may have changed under the cart's screen: nothing for it to animate
+      if pc.message then open("message"); pc.quiet = true elseif pc.list then close("browse") end
+      se("SE_SELECT")
+      return
+    end
     if pc.list == "theme" and not row.friends then
       pc.theme = row
       local keep = pc.wpBefore
@@ -215,6 +245,10 @@ return function(mod, lib)
 
   -- B: one list back, undoing the preview
   local function backOut()
+    if TOOL_PARENT[pc.list] then
+      open(TOOL_PARENT[pc.list]); se("SE_SELECT")
+      return
+    end
     if pc.list == "skin" or pc.list == "pointer" then
       local from = pc.list
       choose(from == "skin" and "gen3_skin" or "gen3_pointer", pc.before); apply()
@@ -262,6 +296,9 @@ return function(mod, lib)
     pc.quiet = nil
   end
 
+  -- Ruby and Sapphire's NAME row and BOX TOOLS make nine: closer, to stay on screen
+  local function menuPitch(rows) return rows > 8 and 14 or 16 end
+
   -- the list window, in the cart's 240x160: drawn on the cart's screen, and
   -- over ALL BOXES when the menu was opened from there
   local function drawPopup()
@@ -269,9 +306,10 @@ return function(mod, lib)
     local at = math.max(1, math.min(pc.cursor or 1, #entries))
     if pc.list == "menu" then
       -- box_storage_ui.lua "10. Box Menu Popup"
-      Window.stdFrame(Window.template(5, 3, 12, #entries * 2))
+      local pitch = menuPitch(#entries)
+      Window.stdFrame(Window.template(5, 3, 12, math.ceil(#entries * pitch / 8)))
       for i, e in ipairs(entries) do
-        local y = 26 + (i - 1) * 16
+        local y = 26 + (i - 1) * pitch
         if i == at then Window.cursorPx(42, y) end
         Window.printPx(e.name, 50, y)
       end
@@ -281,7 +319,9 @@ return function(mod, lib)
     -- pokefirered/src/pokemon_storage_system_tasks.c:279
     Window.stdFrame(Window.template(5, 2, 14, 10))
     local title
-    if pc.list == "theme" then
+    if TOOL_LISTS[pc.list] then
+      title = TOOL_TITLES[pc.list] or pc.message
+    elseif pc.list == "theme" then
       local ok, t = pcall(function()
         return RsStorage.matches(session()) and RsStorage.text("PickATheme") or RomText.plain("gText_PickTheme")
       end)
@@ -319,5 +359,7 @@ return function(mod, lib)
     drawPopup = drawPopup,
     listFor = listFor,
     preview = preview,
+    menuPitch = menuPitch,
+    close = close,
   }
 end

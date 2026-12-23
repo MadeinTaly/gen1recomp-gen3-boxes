@@ -6,7 +6,8 @@ return function(mod, lib)
   local pc = lib("gen3/state")
   local soundLib = lib("gen3/sound")
   local cry, refuse, se = soundLib.cry, soundLib.refuse, soundLib.se
-  local session = lib("gen3/menu").session
+  local menuLib = lib("gen3/menu")
+  local session = menuLib.session
   local layoutLib = lib("gen3/layout")
   local TILE_H, TILE_W = layoutLib.TILE_H, layoutLib.TILE_W
   local boxes, layout = layoutLib.boxes, layoutLib.layout
@@ -100,7 +101,33 @@ return function(mod, lib)
     se("SE_SELECT")
   end
 
+  -- ------- MOVE MANY: A ticks, START (or a box's name) moves, B ends it
+  local tools = lib("gen3/tools")
+  function pc.startMany()
+    menuLib.close("browse")
+    if pc.resume then pc.view, pc.resume = pc.resume, nil; hidePad(true) else pc.openView() end
+    if pc.view then pc.view.where, pc.view.many, pc.view.said = nil, {}, nil end
+  end
+  local function moveTicked()
+    local moved
+    pc.view.said, moved = tools.moveMany(session(), pc.view.many, pc.view.box)
+    if not moved then return refuse() end
+    pc.view.many = {}
+    se("SE_BAG_POCKET")
+  end
+  local function tick()
+    local _, storage = boxes()
+    local key = pc.view.box * 100 + pc.view.slot
+    if pc.view.where == "party" or not storage.boxes[pc.view.box].mons[pc.view.slot] then return refuse() end
+    pc.view.many[key], pc.view.said = not pc.view.many[key] or nil, nil
+    se("SE_SELECT")
+  end
+
   local function act()
+    if pc.view.many then
+      if pc.view.where == "header" then return moveTicked() end
+      return tick()
+    end
     if pc.view.where == "header" then return openBoxMenu(pc.view.box) end
     local s = session()
     local loc, slot, boxId = here()
@@ -199,7 +226,11 @@ return function(mod, lib)
   end
 
   function pc.viewInput(input)
-    if input:wasPressed("start") then toggleParty()
+    if pc.view.many and input:wasPressed("start") then moveTicked()
+    elseif pc.view.many and (input:wasPressed("b") or input:wasPressed("select")) then
+      pc.view.many = nil
+      se("SE_SELECT")
+    elseif input:wasPressed("start") then toggleParty()
     elseif input:wasPressed("b") or input:wasPressed("select") then closeView()
     elseif input:wasPressed("a") then act()
     elseif input:wasPressed("l") then turnPage(-1)
@@ -274,6 +305,9 @@ return function(mod, lib)
       elseif hit.id == "next" then turnPage(1)
       elseif hit.id == "party" then toggleParty()
       else closeView() end
+    elseif hit.kind == "header" and pc.view.many then
+      pc.view.where, pc.view.box = "header", hit.box
+      moveTicked()
     elseif hit.kind == "header" then openBoxMenu(hit.box)
     else aim(hit); act() end
   end

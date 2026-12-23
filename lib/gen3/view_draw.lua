@@ -254,6 +254,12 @@ return function(mod, lib)
       local cx, cy = slotCentre(slot)
       love.graphics.setColor(1, 1, 1, 1)
       drawMon(box.mons[slot], cx, cy)
+      if pc.view.many and pc.view.many[b * 100 + slot] then
+        love.graphics.setColor(0, 0, 0, 1)
+        love.graphics.rectangle("fill", cx + 3, cy + 3, 8, 8)
+        love.graphics.setColor(1, 0.85, 0.2, 1)
+        love.graphics.rectangle("fill", cx + 4, cy + 4, 6, 6)
+      end
     end
     if b == pc.view.box and pc.view.where ~= "party" then drawBoxCursor(L.s, drawMon) end
     love.graphics.pop()
@@ -271,6 +277,11 @@ return function(mod, lib)
     elseif view.hand then hint = "A: PUT DOWN"
     else hint = "A: PICK UP" end
     local line = string.format("ALL BOXES %d/%d   %s   START: PARTY   B: BACK", view.page + 1, pages, hint)
+    if view.many then
+      local n = 0
+      for _ in pairs(view.many) do n = n + 1 end
+      line = ("MOVE MANY: %s   A: TICK   START: MOVE HERE   B: END"):format(view.said or n .. " TICKED")
+    end
     -- smaller rather than cut off, on a narrow screen
     local okW, width = pcall(FrlgFont.measure, line)
     local room = (L.w - 2 * L.border - 8 * L.k) / L.kb
