@@ -51,11 +51,11 @@ return function(mod)
     -- Off pins every wallpaper at phase zero.
     { key = "animate", label = "ANIMATE", type = "toggle", default = true },
     -- What the BOX MENU carries beyond the essentials: off, the row is not there.
-    -- What moves Pokemon ships off.
+    -- MOVE MANY was always there, so it stays on; PARTY PRESETS is new and moves Pokemon.
     { key = "duplicates", label = "FIND DUPLICATES", type = "toggle", default = true },
     { key = "boxInfo", label = "BOX INFO", type = "toggle", default = true },
     { key = "compare", label = "COMPARE", type = "toggle", default = true },
-    { key = "moveMany", label = "MOVE MANY", type = "toggle", default = false },
+    { key = "moveMany", label = "MOVE MANY", type = "toggle", default = true },
     { key = "presets", label = "PARTY PRESETS", type = "toggle", default = false },
     -- How opaque each slot is over the wallpaper.
     { key = "slots", label = "SLOTS", type = "choice", default = "15",

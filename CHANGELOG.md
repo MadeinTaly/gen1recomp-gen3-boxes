@@ -6,8 +6,8 @@ A prerelease: the test suite covers all of it, nobody has played it yet. Keep a
 copy of your save before turning on what moves Pokemon. The Update button does
 not offer it: Launcher, MODS, this mod's row, Versions.
 
-What moves Pokemon is off until you turn it on in START, MODS, Gen 3 Box,
-OPTIONS. Everything new has its own switch there.
+What is new and moves Pokemon is off until you turn it on in START, MODS, Gen 3
+Box, OPTIONS. Everything new has its own switch there.
 
 - Every game: a Pokemon in hand is no longer lost or doubled when the box screen
   closes on its own, a save is loaded, or the game goes back to the title.
@@ -22,7 +22,7 @@ On Red, Blue, Yellow and Gold, in the BOX MENU:
 - BOX INFO (on): slots used, species and the lowest, average and highest level.
 - FIND, DUPLICATES (FIND DUPLICATES, on): the species you have more than once.
 - PARTY PRESETS (off): six parties to save and call back from the boxes.
-- MOVE MANY is now off by default. If you use it, turn it on in the options.
+- MOVE MANY works as before, and now has its own switch (on).
 
 On Ruby, Sapphire, Emerald, FireRed and LeafGreen:
 
