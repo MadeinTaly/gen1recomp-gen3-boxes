@@ -63,7 +63,7 @@ the BOX MENU — is the same screen doing the same thing.
 ![The eighteen Gen 3 wallpapers, and pointers](docs/gen3-wallpapers.png)
 
 Since 1.27.0. Verified in game on Emerald and LeafGreen; Ruby, Sapphire and
-FireRed are untested. What 1.28.0-beta.1 adds (SHOW IV/EV and BOX TOOLS) has not
+FireRed are untested. What 1.28.0 adds (SHOW IV/EV and BOX TOOLS) has not
 been tried in game on any of the five.
 
 Gen 3 already has a box screen of its own, so there the mod replaces nothing:

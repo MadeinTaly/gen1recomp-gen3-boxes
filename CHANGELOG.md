@@ -1,10 +1,10 @@
 # Changelog
 
-## 1.28.0-beta.1 -- see more, move more
+## 1.28.0 -- see more, move more
 
-A prerelease: the test suite covers all of it, nobody has played it yet. Keep a
-copy of your save before turning on what moves Pokemon. The Update button does
-not offer it: Launcher, MODS, this mod's row, Versions.
+Checked by the test suite, not yet played through in the game: if something looks
+wrong, open an issue.
+Keep a copy of your save before turning on what moves Pokemon.
 
 What is new and moves Pokemon is off until you turn it on in START, MODS, Gen 3
 Box, OPTIONS. Everything new has its own switch there.
